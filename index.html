@@ -10,6 +10,10 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- PDF.js (e-Okul PDF Sınıf Listesi Okuma için) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Firebase SDK (Compat - Güvenli Sunucu Tarafı Giriş & Bulut Veritabanı) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <!-- Font Awesome İkonları -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
@@ -46,70 +50,28 @@
             background-color: #f1f5f9;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Özel Kaydırma Çubuğu */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Kart Dokunma Efekti */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         .student-card {
             transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             user-select: none;
         }
-        .student-card:active {
-            transform: scale(0.98);
-        }
-        /* Toast Animasyonu */
+        .student-card:active { transform: scale(0.98); }
         @keyframes slideDown {
             from { transform: translate(-50%, -100%); opacity: 0; }
             to { transform: translate(-50%, 0); opacity: 1; }
         }
-        .toast-anim {
-            animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        /* Yazdırma (A4) Kuralları */
+        .toast-anim { animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @media print {
-            body {
-                background-color: white !important;
-                color: black !important;
-                font-size: 11px !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-only {
-                display: block !important;
-            }
-            .print-table-wrapper {
-                box-shadow: none !important;
-                border: none !important;
-                overflow: visible !important;
-            }
-            table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-            }
-            th, td {
-                border: 1px solid #cbd5e1 !important;
-                padding: 6px 8px !important;
-                text-align: left !important;
-                color: #0f172a !important;
-            }
-            th {
-                background-color: #f1f5f9 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
+            body { background-color: white !important; color: black !important; font-size: 11px !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .print-table-wrapper { box-shadow: none !important; border: none !important; overflow: visible !important; }
+            table { width: 100% !important; border-collapse: collapse !important; }
+            th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; text-align: left !important; color: #0f172a !important; }
+            th { background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -122,12 +84,10 @@
     <!-- 1. GİRİŞ EKRANI (LOGIN VIEW)               -->
     <!-- ========================================== -->
     <div id="login-view" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 relative overflow-hidden">
-        <!-- Arka Plan Dekoratif Işıklar -->
         <div class="absolute -top-24 -left-24 w-72 h-72 bg-gold-500/15 rounded-full blur-3xl"></div>
         <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-blue-500/15 rounded-full blur-3xl"></div>
 
         <div class="w-full max-w-md z-10">
-            <!-- Kurumsal Logo ve Başlık -->
             <div class="text-center mb-6">
                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-900 shadow-lg shadow-gold-500/30 mb-3 border-2 border-white/20">
                     <i class="fa-solid fa-user-shield text-3xl"></i>
@@ -136,9 +96,7 @@
                 <p class="text-blue-200 text-sm mt-1">Kurumsal Okul Kontrol & Raporlama Sistemi</p>
             </div>
 
-            <!-- Giriş Kartı -->
             <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
-                <!-- Sekmeler: Öğretmen / Yönetici -->
                 <div class="grid grid-cols-2 bg-slate-100 p-1.5 gap-1">
                     <button type="button" id="tab-teacher-login" onclick="switchLoginRole('teacher')" class="py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-white text-navy-900 shadow-sm">
                         <i class="fa-solid fa-chalkboard-user text-gold-600"></i> Öğretmen
@@ -148,15 +106,14 @@
                     </button>
                 </div>
 
-                <!-- Giriş Formu -->
                 <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kullanıcı Adı</label>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kullanıcı Adı veya E-posta</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                                 <i class="fa-solid fa-user"></i>
                             </span>
-                            <input type="text" id="login-username" required placeholder="Örn: ogretmen1" autocomplete="username"
+                            <input type="text" id="login-username" required placeholder="Kullanıcı adınız" autocomplete="username"
                                 class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-transparent transition">
                         </div>
                     </div>
@@ -167,7 +124,7 @@
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
-                            <input type="password" id="login-password" required placeholder="••••" autocomplete="current-password"
+                            <input type="password" id="login-password" required placeholder="••••••" autocomplete="current-password"
                                 class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-transparent transition">
                             <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600">
                                 <i class="fa-solid fa-eye"></i>
@@ -175,35 +132,21 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full py-3.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white font-bold rounded-xl shadow-lg shadow-navy-900/25 transition-all flex items-center justify-center gap-2 mt-2">
+                    <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white font-bold rounded-xl shadow-lg shadow-navy-900/25 transition-all flex items-center justify-center gap-2 mt-2">
                         <span>Sisteme Giriş Yap</span>
                         <i class="fa-solid fa-arrow-right-to-bracket text-gold-400"></i>
                     </button>
                 </form>
 
-                <!-- Demo Bilgileri Kutusu -->
                 <div class="px-6 pb-6">
-                    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900">
-                        <div class="font-bold flex items-center gap-1.5 mb-1.5 text-amber-800">
-                            <i class="fa-solid fa-circle-info"></i> Test / Demo Giriş Bilgileri
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" onclick="fillDemoCredentials('teacher')" class="text-left bg-white/80 hover:bg-white p-2 rounded-xl border border-amber-200/60 transition">
-                                <div class="font-bold text-navy-900">Öğretmen Girişi</div>
-                                <div class="text-[11px] text-slate-600">K.Adı: <span class="font-mono font-bold text-navy-800">ogretmen1</span></div>
-                                <div class="text-[11px] text-slate-600">Şifre: <span class="font-mono font-bold text-navy-800">1234</span></div>
-                            </button>
-                            <button type="button" onclick="fillDemoCredentials('admin')" class="text-left bg-white/80 hover:bg-white p-2 rounded-xl border border-amber-200/60 transition">
-                                <div class="font-bold text-navy-900">Yönetici Girişi</div>
-                                <div class="text-[11px] text-slate-600">K.Adı: <span class="font-mono font-bold text-navy-800">admin</span></div>
-                                <div class="text-[11px] text-slate-600">Şifre: <span class="font-mono font-bold text-navy-800">1234</span></div>
-                            </button>
-                        </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center text-[11px] text-emerald-800 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                        <span>Google Firebase Güvenli Sunucu Doğrulaması Aktif</span>
                     </div>
                 </div>
             </div>
             
-            <p class="text-center text-blue-200/60 text-xs mt-5">© 2026 Kurumsal Okul Yönetim Sistemi • Tüm veriler cihazda güvenle saklanır.</p>
+            <p class="text-center text-blue-200/60 text-xs mt-5">© 2026 Kurumsal Okul Yönetim Sistemi • Tüm veriler bulutta güvenle saklanır.</p>
         </div>
     </div>
 
@@ -211,7 +154,6 @@
     <!-- 2. ÖĞRETMEN PANELİ (TEACHER VIEW)          -->
     <!-- ========================================== -->
     <div id="teacher-view" class="hidden min-h-screen flex flex-col bg-slate-100 pb-28">
-        <!-- Üst App Bar -->
         <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500">
             <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -220,7 +162,7 @@
                     </div>
                     <div>
                         <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Öğretmen Paneli</div>
-                        <div id="teacher-display-name" class="text-sm sm:text-base font-bold leading-tight">Ahmet Yılmaz</div>
+                        <div id="teacher-display-name" class="text-sm sm:text-base font-bold leading-tight">Öğretmen</div>
                     </div>
                 </div>
                 <button onclick="logout()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-red-500/20 text-white hover:text-red-200 text-xs font-semibold transition flex items-center gap-1.5 border border-white/10">
@@ -230,41 +172,31 @@
             </div>
         </header>
 
-        <!-- İçerik Alanı -->
         <main class="max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4 space-y-4 flex-1">
-            <!-- Kontrol Parametreleri Kartı -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <!-- Sınıf Seçimi -->
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Sınıf Seçiniz</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-navy-800">
                                 <i class="fa-solid fa-users-rectangle"></i>
                             </span>
-                            <select id="teacher-class-select" onchange="loadClassForCheck()" class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-500">
-                                <!-- JS ile doldurulacak -->
-                            </select>
+                            <select id="teacher-class-select" onchange="loadClassForCheck()" class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-500"></select>
                         </div>
                     </div>
-                    <!-- Tarih Seçici -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Kontrol Tarihi</label>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Kontrol Tarihi <span class="text-red-500">*</span></label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-navy-800">
                                 <i class="fa-solid fa-calendar-day"></i>
                             </span>
-                            <input type="date" id="teacher-check-date" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                            <input type="date" id="teacher-check-date" required class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-500">
                         </div>
                     </div>
                 </div>
 
-                <!-- Hızlı Sınıf Butonları (Mobil Kolaylık) -->
-                <div id="quick-class-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1">
-                    <!-- JS ile doldurulacak -->
-                </div>
+                <div id="quick-class-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
 
-                <!-- Hızlı Arama -->
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                         <i class="fa-solid fa-magnifying-glass"></i>
@@ -274,7 +206,6 @@
                 </div>
             </div>
 
-            <!-- Özet Sayaçlar -->
             <div class="grid grid-cols-3 gap-2 sm:gap-3">
                 <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-center">
                     <div class="text-[11px] font-bold text-slate-500 uppercase">Toplam</div>
@@ -290,7 +221,6 @@
                 </div>
             </div>
 
-            <!-- Kullanım İpucu -->
             <div class="flex items-center justify-between px-1">
                 <p class="text-xs text-slate-500 font-medium">
                     <i class="fa-solid fa-hand-pointer text-gold-600 mr-1"></i>
@@ -301,13 +231,9 @@
                 </button>
             </div>
 
-            <!-- Öğrenci Listesi -->
-            <div id="teacher-student-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <!-- JS ile doldurulacak -->
-            </div>
+            <div id="teacher-student-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </main>
 
-        <!-- Alt Sabit Kaydet Butonu -->
         <div class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 p-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-30">
             <div class="max-w-4xl mx-auto">
                 <button type="button" onclick="saveInspection()" class="w-full py-3.5 px-6 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 active:scale-[0.99] text-white font-bold rounded-2xl shadow-lg shadow-navy-900/25 flex items-center justify-center gap-2.5 transition">
@@ -323,7 +249,6 @@
     <!-- 3. YÖNETİCİ PANELİ (ADMIN VIEW)            -->
     <!-- ========================================== -->
     <div id="admin-view" class="hidden min-h-screen flex flex-col bg-slate-100">
-        <!-- Üst App Bar -->
         <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500 no-print">
             <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -341,7 +266,6 @@
                 </button>
             </div>
 
-            <!-- Yönetici Sekmeleri -->
             <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-white/10 pt-1">
                 <button type="button" onclick="switchAdminTab('reports')" id="admin-tab-btn-reports" class="admin-tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition">
                     <i class="fa-solid fa-clipboard-list"></i> Raporlar & Uygunsuz Listesi
@@ -355,17 +279,14 @@
             </div>
         </header>
 
-        <!-- Yazdırma Başlığı (Sadece Print Modunda Görünür) -->
         <div class="hidden print-only p-4 text-center border-b-2 border-navy-900 mb-4">
             <h1 class="text-xl font-bold uppercase">Okul Kılık Kıyafet Kontrolü - Uygunsuzluk Raporu</h1>
             <p class="text-sm text-slate-600 mt-1" id="print-date-subtitle"></p>
         </div>
 
         <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 flex-1">
-            
-            <!-- SEKME 1: RAPORLAR & UYGUNSUZ LİSTESİ -->
+            <!-- SEKME 1: RAPORLAR -->
             <section id="admin-tab-reports" class="space-y-4">
-                <!-- İstatistik Kartları -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
                         <div>
@@ -405,7 +326,6 @@
                     </div>
                 </div>
 
-                <!-- Filtreler ve Dışa Aktarma Çubuğu -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3 no-print">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                         <div>
@@ -446,7 +366,6 @@
                     </div>
                 </div>
 
-                <!-- Rapor Tablosu -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-table-wrapper">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -461,9 +380,7 @@
                                     <th class="py-3 px-4 font-bold text-right no-print">İşlem</th>
                                 </tr>
                             </thead>
-                            <tbody id="admin-reports-tbody" class="divide-y divide-slate-100 text-sm">
-                                <!-- JS ile doldurulacak -->
-                            </tbody>
+                            <tbody id="admin-reports-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
                     <div id="admin-reports-empty" class="hidden py-12 text-center text-slate-400">
@@ -475,11 +392,17 @@
 
             <!-- SEKME 2: ÖĞRETMEN YÖNETİMİ -->
             <section id="admin-tab-teachers" class="hidden space-y-5">
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900 flex items-start gap-3">
+                    <i class="fa-solid fa-circle-info text-blue-600 text-base mt-0.5"></i>
+                    <div>
+                        <strong>Güvenli Hesap Yönetimi:</strong> Öğretmen şifreleri kodda veya tarayıcıda tutulmaz. Öğretmenlerin sisteme giriş yapabilmesi için <strong>Firebase Console → Authentication → Users → Add user</strong> bölümünden kullanıcı hesabı oluşturun (örn: <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200">ogretmen1@okul.local</code>).
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                    <!-- Yeni Öğretmen Ekleme Formu -->
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit">
                         <h2 class="text-base font-bold text-navy-900 flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
-                            <i class="fa-solid fa-user-plus text-gold-600"></i> Yeni Öğretmen Ekle
+                            <i class="fa-solid fa-user-plus text-gold-600"></i> Öğretmen Profili Kaydet
                         </h2>
                         <form id="add-teacher-form" onsubmit="handleAddTeacher(event)" class="space-y-3">
                             <div>
@@ -491,24 +414,19 @@
                                 <input type="text" id="new-t-branch" required placeholder="Örn: Matematik" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Kullanıcı Adı</label>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Kullanıcı Adı (Firebase E-posta ön eki)</label>
                                 <input type="text" id="new-t-username" required placeholder="Örn: ayse.demir" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-800">
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Şifre</label>
-                                <input type="text" id="new-t-password" required placeholder="Örn: 123456" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-800">
-                            </div>
                             <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2 mt-2">
-                                <i class="fa-solid fa-plus text-gold-400"></i> Öğretmeni Kaydet
+                                <i class="fa-solid fa-plus text-gold-400"></i> Öğretmeni Listeye Ekle
                             </button>
                         </form>
                     </div>
 
-                    <!-- Mevcut Öğretmenler Tablosu -->
                     <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-4 border-b border-slate-100 flex items-center justify-between">
                             <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
-                                <i class="fa-solid fa-users-gear text-navy-800"></i> Kayıtlı Öğretmenler
+                                <i class="fa-solid fa-users-gear text-navy-800"></i> Kayıtlı Öğretmen Profilleri
                             </h2>
                             <span id="teacher-total-badge" class="bg-blue-50 text-navy-800 text-xs font-bold px-2.5 py-1 rounded-full">0 Öğretmen</span>
                         </div>
@@ -518,23 +436,19 @@
                                     <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
                                         <th class="py-3 px-4 font-bold">Ad Soyad / Branş</th>
                                         <th class="py-3 px-4 font-bold">Kullanıcı Adı</th>
-                                        <th class="py-3 px-4 font-bold">Şifre</th>
                                         <th class="py-3 px-4 font-bold text-right">İşlem</th>
                                     </tr>
                                 </thead>
-                                <tbody id="admin-teachers-tbody" class="divide-y divide-slate-100 text-sm">
-                                    <!-- JS ile doldurulacak -->
-                                </tbody>
+                                <tbody id="admin-teachers-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- SEKME 3: SINIF & ÖĞRENCİ YÜKLEME (EXCEL / PDF) -->
+            <!-- SEKME 3: SINIF & ÖĞRENCİ YÜKLEME -->
             <section id="admin-tab-classes" class="hidden space-y-5">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <!-- Excel / PDF Yükleme Kartı -->
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
                         <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
                             <div>
@@ -561,7 +475,6 @@
                         <div id="upload-status-box" class="hidden rounded-xl p-3 text-xs font-medium"></div>
                     </div>
 
-                    <!-- Manuel Öğrenci / Sınıf Ekleme -->
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
                         <h2 class="text-base font-bold text-navy-900 flex items-center gap-2 pb-2 border-b border-slate-100">
                             <i class="fa-solid fa-user-graduate text-navy-800"></i> Manuel Öğrenci / Sınıf Ekle
@@ -597,7 +510,6 @@
                     </div>
                 </div>
 
-                <!-- Önizleme Tablosu (Excel/PDF Yüklemesi Sonrası Onay Ekranı) -->
                 <div id="import-preview-card" class="hidden bg-white rounded-2xl border-2 border-gold-500 shadow-lg overflow-hidden">
                     <div class="bg-navy-900 text-white p-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -607,17 +519,13 @@
                             <div id="preview-meta-summary" class="text-sm font-bold mt-0.5">Sınıf: -</div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="cancelImportPreview()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
-                                İptal
-                            </button>
+                            <button type="button" onclick="cancelImportPreview()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">İptal</button>
                             <button type="button" onclick="confirmImportPreview()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-extrabold shadow transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-check"></i> Sınıfı Kaydet / Güncelle
+                                <i class="fa-solid fa-check"></i> Sınıfı Buluta Kaydet / Güncelle
                             </button>
                         </div>
                     </div>
-                    <div id="preview-meta-details" class="bg-amber-50/70 border-b border-amber-200/70 px-4 py-2.5 text-xs text-slate-700 flex flex-wrap gap-x-6 gap-y-1">
-                        <!-- JS ile doldurulacak -->
-                    </div>
+                    <div id="preview-meta-details" class="bg-amber-50/70 border-b border-amber-200/70 px-4 py-2.5 text-xs text-slate-700 flex flex-wrap gap-x-6 gap-y-1"></div>
                     <div class="overflow-x-auto max-h-80 overflow-y-auto">
                         <table class="w-full text-left border-collapse">
                             <thead class="sticky top-0 bg-slate-50 shadow-sm">
@@ -629,34 +537,27 @@
                                     <th class="py-2.5 px-4 font-bold">Cinsiyet</th>
                                 </tr>
                             </thead>
-                            <tbody id="import-preview-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
-                                <!-- JS ile doldurulacak -->
-                            </tbody>
+                            <tbody id="import-preview-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Mevcut Sınıflar Listesi -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                     <div class="flex items-center justify-between mb-4">
                         <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
-                            <i class="fa-solid fa-layer-group text-gold-600"></i> Sistemdeki Sınıflar ve Öğrenci Sayıları
+                            <i class="fa-solid fa-layer-group text-gold-600"></i> Buluttaki Sınıflar ve Öğrenci Sayıları
                         </h2>
                         <span id="class-total-badge" class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full">0 Sınıf</span>
                     </div>
-                    <div id="admin-classes-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        <!-- JS ile doldurulacak -->
-                    </div>
+                    <div id="admin-classes-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
                 </div>
             </section>
         </main>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: İHLAL NEDENİ SEÇİMİ                 -->
-    <!-- ========================================== -->
+    <!-- MODAL: İHLAL NEDENİ SEÇİMİ -->
     <div id="reason-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-navy-950/60 backdrop-blur-sm p-0 sm:p-4">
-        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
             <div class="bg-red-600 text-white p-4 flex items-center justify-between">
                 <div>
                     <div class="text-[11px] font-semibold text-red-100 uppercase tracking-wider">Uygunsuzluk Nedeni</div>
@@ -669,9 +570,7 @@
             <div class="p-4 space-y-4">
                 <div>
                     <div class="text-xs font-bold text-slate-500 uppercase mb-2">Hızlı Neden Seçin</div>
-                    <div id="quick-reasons-container" class="flex flex-wrap gap-2">
-                        <!-- JS ile doldurulacak -->
-                    </div>
+                    <div id="quick-reasons-container" class="flex flex-wrap gap-2"></div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Serbest Not (İsteğe Bağlı)</label>
@@ -689,65 +588,79 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: ÖĞRETMEN ŞİFRE GÜNCELLEME           -->
-    <!-- ========================================== -->
-    <div id="edit-teacher-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-sm p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
-            <div class="bg-navy-900 text-white p-4 flex items-center justify-between">
-                <div class="font-bold text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-key text-gold-400"></i> Şifre Güncelle
-                </div>
-                <button type="button" onclick="closeEditTeacherModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+    <!-- MODAL: KAYDEDİLMEMİŞ DEĞİŞİKLİK UYARISI -->
+    <div id="unsaved-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-red-200">
+            <div class="bg-red-600 text-white p-4 flex items-center gap-2.5">
+                <i class="fa-solid fa-triangle-exclamation text-xl text-gold-400"></i>
+                <div class="font-bold text-sm">Kaydedilmemiş Kontrol Var!</div>
             </div>
             <div class="p-5 space-y-4">
-                <div class="text-sm text-slate-600">Öğretmen: <strong id="edit-t-display" class="text-navy-900"></strong></div>
-                <input type="hidden" id="edit-t-id">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Yeni Şifre</label>
-                    <input type="text" id="edit-t-new-pass" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-800">
-                </div>
-                <button type="button" onclick="confirmUpdateTeacherPassword()" class="w-full py-2.5 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm">
-                    Şifreyi Güncelle
+                <p class="text-sm text-slate-700 leading-relaxed">
+                    Kılık kıyafeti <strong>Uygun Değil (Kırmızı)</strong> olarak işaretlenen öğrenciler var. Lütfen tarih seçip <strong>Kontrolü Kaydet ve Yöneticiye Gönder</strong> butonuna basın.
+                </p>
+                <button type="button" onclick="closeUnsavedModalAndFocusSave()" class="w-full py-2.5 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-floppy-disk text-gold-400"></i> Kaydetmeye Dön
                 </button>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- JAVASCRIPT UYGULAMA MANTIĞI                -->
+    <!-- JAVASCRIPT & FIREBASE ENTEGRASYONU         -->
     <!-- ========================================== -->
     <script>
-        // PDF.js Worker Ayarı
+        // Firebase Bağlantı Ayarları (Hiçbir şifre içermez; sadece proje kimliğidir)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBQGvcU1htPNAH0UoF42FMWIq3vfRri_Wo",
+            authDomain: "kilik-kiyafet-kontrol-20b37.firebaseapp.com",
+            projectId: "kilik-kiyafet-kontrol-20b37",
+            storageBucket: "kilik-kiyafet-kontrol-20b37.firebasestorage.app",
+            messagingSenderId: "1087537666791",
+            appId: "1:1087537666791:web:67438069cce03a1e742042",
+            measurementId: "G-1T3J3GD52B"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const APP_DATA_ROOT = db.collection('artifacts').doc('kilik-kiyafet-kontrol').collection('public').doc('data');
+
+        // PDF.js Worker
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        // Sabit Depolama Anahtarları
-        const STORAGE_KEYS = {
-            TEACHERS: 'kkt_teachers_v1',
-            CLASSES: 'kkt_classes_v2',
-            CLASS_META: 'kkt_class_meta_v2',
-            REPORTS: 'kkt_reports_v1',
-            SESSION: 'kkt_session_v1'
-        };
+        // Kaydedilmemiş kırmızı işaretleme varsa sekme kapatmayı uyar
+        window.addEventListener('beforeunload', function(e) {
+            if (hasUnsavedRedStudents()) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        function hasUnsavedRedStudents() {
+            if (!appState.currentUser || appState.currentUser.role !== 'teacher') return false;
+            return Object.values(appState.currentCheckMap || {}).some(v => v && v.status === 'red');
+        }
+
+        function openUnsavedModal() {
+            document.getElementById('unsaved-modal').classList.remove('hidden');
+        }
+
+        function closeUnsavedModalAndFocusSave() {
+            document.getElementById('unsaved-modal').classList.add('hidden');
+            const dateInput = document.getElementById('teacher-check-date');
+            if (dateInput && !dateInput.value) {
+                dateInput.focus();
+                dateInput.classList.add('ring-2', 'ring-red-500');
+                setTimeout(() => dateInput.classList.remove('ring-2', 'ring-red-500'), 2000);
+            }
+        }
 
         const QUICK_REASONS = [
-            'Sivil Kıyafet',
-            'Kravat Yok',
-            'Sivil Ayakkabı',
-            'Okul Forması Eksik',
-            'Saç / Sakal',
-            'Aksesuar / Takı',
-            'Eşofman'
-        ];
-
-        // Varsayılan Demo Verileri
-        const DEFAULT_TEACHERS = [
-            { id: 't1', name: 'İLKER ÜNSAL', branch: 'Ulaştırma Hizmetleri', username: 'ogretmen1', password: '1234' },
-            { id: 't2', name: 'Zeynep Kaya', branch: 'Türk Dili ve Edebiyatı', username: 'ogretmen2', password: '1234' }
+            'Sivil Kıyafet', 'Kravat Yok', 'Sivil Ayakkabı',
+            'Okul Forması Eksik', 'Saç / Sakal', 'Aksesuar / Takı', 'Eşofman'
         ];
 
         const DEFAULT_CLASS_META = {
@@ -774,24 +687,9 @@
                 { no: '169', name: 'UMUT DER', gender: 'Erkek' },
                 { no: '24', name: 'YUSUF İSLAM DUMLU', gender: 'Erkek' },
                 { no: '82', name: 'ZEYNEP DİNÇER', gender: 'Kız' }
-            ],
-            '9/A': [
-                { no: '101', name: 'ALİ VELİ ARSLAN', gender: 'Erkek' },
-                { no: '102', name: 'AYŞE NUR DEMİR', gender: 'Kız' },
-                { no: '103', name: 'BURAK EFE ÇELİK', gender: 'Erkek' },
-                { no: '104', name: 'CEREN SU ŞAHİN', gender: 'Kız' },
-                { no: '105', name: 'DENİZ KAAN YILDIZ', gender: 'Erkek' }
-            ],
-            '10/B': [
-                { no: '201', name: 'AHMET SELİM KURT', gender: 'Erkek' },
-                { no: '202', name: 'BEYZA NUR ÖZTÜRK', gender: 'Kız' },
-                { no: '203', name: 'CANBERK DOĞAN', gender: 'Erkek' },
-                { no: '204', name: 'DEFNE YAVUZ', gender: 'Kız' },
-                { no: '205', name: 'EREN KAYA', gender: 'Erkek' }
             ]
         };
 
-        // Uygulama Durumu (State)
         let appState = {
             loginRole: 'teacher',
             currentUser: null,
@@ -802,76 +700,85 @@
             activeClass: '',
             currentCheckMap: {},
             editingStudentNo: null,
-            revealedPasswords: {},
-            pendingImport: null // Önizlemedeki veri
+            pendingImport: null
         };
 
-        // Başlangıç Yüklemesi
         window.onload = function() {
-            loadDataFromStorage();
-            initTodayDates();
             renderQuickReasonButtons();
+            initTodayDates();
 
-            // Aktif oturum kontrolü
-            const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
-            if (savedSession) {
-                try {
-                    appState.currentUser = JSON.parse(savedSession);
+            // Firebase Oturum Dinleyicisi
+            auth.onAuthStateChanged(async (user) => {
+                if (user) {
+                    const email = (user.email || '').toLowerCase();
+                    const username = email.split('@')[0];
+                    const role = (sessionStorage.getItem('kkt_login_role') || 'teacher');
+                    const isAdmin = role === 'admin' || username === 'tcilker';
+
+                    appState.currentUser = {
+                        uid: user.uid,
+                        email: user.email,
+                        username: username,
+                        role: isAdmin ? 'admin' : 'teacher',
+                        name: isAdmin ? 'Okul Müdürü' : username.toUpperCase()
+                    };
+                    await loadCloudData();
                     routeByUserRole();
-                } catch (e) {
-                    localStorage.removeItem(STORAGE_KEYS.SESSION);
+                } else {
+                    appState.currentUser = null;
+                    document.getElementById('teacher-view').classList.add('hidden');
+                    document.getElementById('admin-view').classList.add('hidden');
+                    document.getElementById('login-view').classList.remove('hidden');
                 }
-            }
+            });
         };
 
-        function loadDataFromStorage() {
+        async function loadCloudData() {
             try {
-                const t = localStorage.getItem(STORAGE_KEYS.TEACHERS);
-                appState.teachers = t ? JSON.parse(t) : [...DEFAULT_TEACHERS];
-                if (!t) localStorage.setItem(STORAGE_KEYS.TEACHERS, JSON.stringify(appState.teachers));
-
-                const c = localStorage.getItem(STORAGE_KEYS.CLASSES);
-                appState.classes = c ? JSON.parse(c) : JSON.parse(JSON.stringify(DEFAULT_CLASSES));
-                if (!c) localStorage.setItem(STORAGE_KEYS.CLASSES, JSON.stringify(appState.classes));
-
-                const m = localStorage.getItem(STORAGE_KEYS.CLASS_META);
-                appState.classMeta = m ? JSON.parse(m) : JSON.parse(JSON.stringify(DEFAULT_CLASS_META));
-                if (!m) localStorage.setItem(STORAGE_KEYS.CLASS_META, JSON.stringify(appState.classMeta));
-
-                const r = localStorage.getItem(STORAGE_KEYS.REPORTS);
-                if (r) {
-                    appState.reports = JSON.parse(r);
+                // Sınıfları buluttan çek
+                const classesDoc = await APP_DATA_ROOT.collection('meta').doc('classes').get();
+                if (classesDoc.exists) {
+                    const d = classesDoc.data();
+                    appState.classes = d.classes || {};
+                    appState.classMeta = d.classMeta || {};
                 } else {
-                    const todayStr = getTodayISO();
-                    appState.reports = [
-                        { id: 'r_demo1', date: todayStr, className: '10/G', studentNo: '295', studentName: 'AHMET TAHA YILMAZ', reason: 'Kravat Yok', teacherName: 'İLKER ÜNSAL' },
-                        { id: 'r_demo2', date: todayStr, className: '10/G', studentNo: '290', studentName: 'TUĞBA TEMİZEL', reason: 'Sivil Ayakkabı', teacherName: 'İLKER ÜNSAL' }
-                    ];
-                    localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(appState.reports));
+                    appState.classes = JSON.parse(JSON.stringify(DEFAULT_CLASSES));
+                    appState.classMeta = JSON.parse(JSON.stringify(DEFAULT_CLASS_META));
+                    await APP_DATA_ROOT.collection('meta').doc('classes').set({
+                        classes: appState.classes,
+                        classMeta: appState.classMeta
+                    });
                 }
-            } catch (err) {
-                console.error('Veri yükleme hatası:', err);
-            }
-        }
 
-        function saveData(key, value) {
-            localStorage.setItem(key, JSON.stringify(value));
+                // Öğretmen profillerini buluttan çek
+                const teachersSnap = await APP_DATA_ROOT.collection('teachers').get();
+                appState.teachers = teachersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                // Mevcut kullanıcının adını profilinden eşleştir
+                if (appState.currentUser && appState.currentUser.role === 'teacher') {
+                    const found = appState.teachers.find(t => (t.username || '').toLowerCase() === appState.currentUser.username);
+                    if (found) appState.currentUser.name = found.name;
+                }
+
+                // Raporları buluttan çek
+                const reportsSnap = await APP_DATA_ROOT.collection('reports').orderBy('createdAt', 'desc').get();
+                appState.reports = reportsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            } catch (err) {
+                console.error('Firestore okuma hatası:', err);
+                showToast('Bulut verisi yüklenemedi. Firestore kurallarını kontrol edin.', 'error');
+            }
         }
 
         function getTodayISO() {
             const d = new Date();
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         function initTodayDates() {
-            const today = getTodayISO();
-            document.getElementById('teacher-check-date').value = today;
+            const el = document.getElementById('teacher-check-date');
+            if (el) el.value = '';
         }
 
-        // Bildirim (Toast) Sistemi (alert() yerine)
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const el = document.createElement('div');
@@ -896,29 +803,19 @@
         }
 
         // ==========================================
-        // GİRİŞ EKRANI İŞLEMLERİ
+        // GİRİŞ EKRANI (FIREBASE AUTH)
         // ==========================================
         function switchLoginRole(role) {
             appState.loginRole = role;
             const tabT = document.getElementById('tab-teacher-login');
             const tabA = document.getElementById('tab-admin-login');
-            const uInput = document.getElementById('login-username');
-
             if (role === 'teacher') {
                 tabT.className = 'py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-white text-navy-900 shadow-sm';
                 tabA.className = 'py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-navy-900';
-                uInput.placeholder = 'Örn: ogretmen1';
             } else {
                 tabA.className = 'py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-white text-navy-900 shadow-sm';
                 tabT.className = 'py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-navy-900';
-                uInput.placeholder = 'Örn: admin';
             }
-        }
-
-        function fillDemoCredentials(role) {
-            switchLoginRole(role);
-            document.getElementById('login-username').value = role === 'admin' ? 'admin' : 'ogretmen1';
-            document.getElementById('login-password').value = '1234';
         }
 
         function togglePasswordVisibility(inputId, btn) {
@@ -933,30 +830,26 @@
             }
         }
 
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
-            const username = document.getElementById('login-username').value.trim();
-            const password = document.getElementById('login-password').value.trim();
+            const rawUser = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const email = rawUser.includes('@') ? rawUser : `${rawUser}@okul.local`;
+            const btn = document.getElementById('login-submit-btn');
 
-            if (appState.loginRole === 'admin') {
-                if (username === 'admin' && password === '1234') {
-                    appState.currentUser = { role: 'admin', name: 'Okul Müdürü', username: 'admin' };
-                    saveData(STORAGE_KEYS.SESSION, appState.currentUser);
-                    showToast('Yönetici girişi başarılı!', 'success');
-                    routeByUserRole();
-                } else {
-                    showToast('Hatalı yönetici kullanıcı adı veya şifre!', 'error');
-                }
-            } else {
-                const teacher = appState.teachers.find(t => t.username === username && t.password === password);
-                if (teacher) {
-                    appState.currentUser = { role: 'teacher', id: teacher.id, name: teacher.name, username: teacher.username };
-                    saveData(STORAGE_KEYS.SESSION, appState.currentUser);
-                    showToast(`Hoş geldiniz, ${teacher.name}`, 'success');
-                    routeByUserRole();
-                } else {
-                    showToast('Öğretmen kullanıcı adı veya şifre hatalı!', 'error');
-                }
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+            sessionStorage.setItem('kkt_login_role', appState.loginRole);
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                showToast('Giriş başarılı!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Kullanıcı adı veya şifre hatalı!', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
             }
         }
 
@@ -976,13 +869,14 @@
             }
         }
 
-        function logout() {
-            localStorage.removeItem(STORAGE_KEYS.SESSION);
-            appState.currentUser = null;
+        async function logout() {
+            if (hasUnsavedRedStudents()) {
+                openUnsavedModal();
+                showToast('Kaydedilmemiş uygunsuz öğrenci var! Önce kaydedin.', 'error');
+                return;
+            }
+            await auth.signOut();
             document.getElementById('login-password').value = '';
-            document.getElementById('teacher-view').classList.add('hidden');
-            document.getElementById('admin-view').classList.add('hidden');
-            document.getElementById('login-view').classList.remove('hidden');
             showToast('Oturum güvenle kapatıldı.', 'info');
         }
 
@@ -993,7 +887,6 @@
             const classNames = Object.keys(appState.classes).sort();
             const select = document.getElementById('teacher-class-select');
             const pills = document.getElementById('quick-class-pills');
-
             select.innerHTML = '';
             pills.innerHTML = '';
 
@@ -1012,7 +905,15 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.dataset.cls = cls;
-                btn.onclick = () => { select.value = cls; loadClassForCheck(); };
+                btn.onclick = () => {
+                    if (hasUnsavedRedStudents() && cls !== appState.activeClass) {
+                        openUnsavedModal();
+                        showToast('Sınıf değiştirmeden önce mevcut kontrolü kaydedin!', 'error');
+                        return;
+                    }
+                    select.value = cls;
+                    loadClassForCheck();
+                };
                 btn.className = 'class-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border transition whitespace-nowrap';
                 btn.textContent = cls;
                 pills.appendChild(btn);
@@ -1026,25 +927,26 @@
         }
 
         function loadClassForCheck() {
-            const cls = document.getElementById('teacher-class-select').value;
+            const select = document.getElementById('teacher-class-select');
+            const cls = select.value;
+            if (hasUnsavedRedStudents() && appState.activeClass && cls !== appState.activeClass) {
+                select.value = appState.activeClass;
+                openUnsavedModal();
+                showToast('Sınıf değiştirmeden önce mevcut kontrolü kaydedin!', 'error');
+                return;
+            }
             appState.activeClass = cls;
             appState.currentCheckMap = {};
 
-            // Aktif sınıf hapını vurgula
             document.querySelectorAll('.class-pill').forEach(btn => {
-                if (btn.dataset.cls === cls) {
-                    btn.className = 'class-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-navy-900 text-gold-400 border-navy-900 shadow-sm whitespace-nowrap';
-                } else {
-                    btn.className = 'class-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 whitespace-nowrap';
-                }
+                btn.className = btn.dataset.cls === cls
+                    ? 'class-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-navy-900 text-gold-400 border-navy-900 shadow-sm whitespace-nowrap'
+                    : 'class-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 whitespace-nowrap';
             });
 
-            // Tüm öğrencileri varsayılan YEŞİL yap
-            const students = appState.classes[cls] || [];
-            students.forEach(s => {
+            (appState.classes[cls] || []).forEach(s => {
                 appState.currentCheckMap[s.no] = { status: 'green', reason: '' };
             });
-
             renderTeacherStudentList();
         }
 
@@ -1067,12 +969,9 @@
 
             students.forEach(s => {
                 const state = appState.currentCheckMap[s.no] || { status: 'green', reason: '' };
-                if (state.status === 'red') redCount++;
-                else greenCount++;
+                if (state.status === 'red') redCount++; else greenCount++;
 
-                if (query && !s.name.toLowerCase().includes(query) && !String(s.no).includes(query)) {
-                    return;
-                }
+                if (query && !s.name.toLowerCase().includes(query) && !String(s.no).includes(query)) return;
 
                 const isRed = state.status === 'red';
                 const genderBadge = s.gender
@@ -1081,40 +980,22 @@
 
                 const card = document.createElement('div');
                 card.className = `student-card rounded-2xl p-3.5 border-2 cursor-pointer flex items-center justify-between gap-3 shadow-sm ${
-                    isRed 
-                    ? 'bg-red-50 border-red-500 text-red-950' 
-                    : 'bg-white border-emerald-500/80 text-slate-800 hover:bg-emerald-50/40'
+                    isRed ? 'bg-red-50 border-red-500 text-red-950' : 'bg-white border-emerald-500/80 text-slate-800 hover:bg-emerald-50/40'
                 }`;
-
                 card.onclick = () => toggleStudentStatus(s.no);
-
                 card.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
-                            isRed ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'
-                        }">
-                            ${s.no}
-                        </div>
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${isRed ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}">${s.no}</div>
                         <div class="min-w-0">
                             <div class="font-bold text-sm truncate flex items-center">${s.name}${genderBadge}</div>
                             <div class="text-[11px] font-semibold mt-0.5 flex items-center gap-1 ${isRed ? 'text-red-700' : 'text-emerald-700'}">
-                                ${isRed 
-                                    ? `<i class="fa-solid fa-triangle-exclamation"></i> Uygun Değil ${state.reason ? '• ' + state.reason : ''}` 
-                                    : `<i class="fa-solid fa-circle-check"></i> Kıyafet Uygun`
-                                }
+                                ${isRed ? `<i class="fa-solid fa-triangle-exclamation"></i> Uygun Değil ${state.reason ? '• ' + state.reason : ''}` : `<i class="fa-solid fa-circle-check"></i> Kıyafet Uygun`}
                             </div>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        ${isRed ? `
-                            <button type="button" onclick="event.stopPropagation(); openReasonModal('${s.no}')" class="px-2.5 py-1.5 bg-red-600/10 hover:bg-red-600/20 text-red-700 rounded-xl text-[11px] font-bold border border-red-300 transition" title="Neden Ekle">
-                                <i class="fa-solid fa-pen"></i> Neden
-                            </button>
-                        ` : `
-                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-check"></i>
-                            </div>
-                        `}
+                        ${isRed ? `<button type="button" onclick="event.stopPropagation(); openReasonModal('${s.no}')" class="px-2.5 py-1.5 bg-red-600/10 hover:bg-red-600/20 text-red-700 rounded-xl text-[11px] font-bold border border-red-300 transition"><i class="fa-solid fa-pen"></i> Neden</button>`
+                                : `<div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm"><i class="fa-solid fa-check"></i></div>`}
                     </div>
                 `;
                 container.appendChild(card);
@@ -1123,14 +1004,9 @@
             document.getElementById('count-total').textContent = students.length;
             document.getElementById('count-green').textContent = greenCount;
             document.getElementById('count-red').textContent = redCount;
-
             const badge = document.getElementById('save-btn-badge');
-            if (redCount > 0) {
-                badge.textContent = `${redCount} İhlal`;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
+            if (redCount > 0) { badge.textContent = `${redCount} İhlal`; badge.classList.remove('hidden'); }
+            else { badge.classList.add('hidden'); }
         }
 
         function toggleStudentStatus(studentNo) {
@@ -1145,7 +1021,6 @@
             }
         }
 
-        // Modal: İhlal Nedeni
         function renderQuickReasonButtons() {
             const container = document.getElementById('quick-reasons-container');
             container.innerHTML = '';
@@ -1154,9 +1029,7 @@
                 btn.type = 'button';
                 btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-red-100 hover:text-red-700 border border-slate-200 transition';
                 btn.textContent = reason;
-                btn.onclick = () => {
-                    document.getElementById('modal-custom-note').value = reason;
-                };
+                btn.onclick = () => { document.getElementById('modal-custom-note').value = reason; };
                 container.appendChild(btn);
             });
         }
@@ -1191,76 +1064,74 @@
             renderTeacherStudentList();
         }
 
-        // Kontrolü Kaydet ve Yöneticiye Gönder
-        function saveInspection() {
+        async function saveInspection() {
             const cls = appState.activeClass;
-            const date = document.getElementById('teacher-check-date').value || getTodayISO();
+            const dateInput = document.getElementById('teacher-check-date');
+            const date = dateInput.value;
+            if (!date) {
+                showToast('Lütfen önce kontrol tarihini seçiniz!', 'error');
+                dateInput.focus();
+                dateInput.classList.add('ring-2', 'ring-red-500');
+                setTimeout(() => dateInput.classList.remove('ring-2', 'ring-red-500'), 2000);
+                return;
+            }
             const students = appState.classes[cls] || [];
-            if (students.length === 0) {
-                showToast('Kaydedilecek öğrenci listesi bulunamadı.', 'error');
-                return;
-            }
-
             const redStudents = students.filter(s => appState.currentCheckMap[s.no]?.status === 'red');
-
             if (redStudents.length === 0) {
-                showToast(`${cls} sınıfında tüm öğrenciler uygun! Kayıt tamamlandı.`, 'success');
+                showToast(`${cls} sınıfında tüm öğrenciler uygun!`, 'success');
                 return;
             }
 
-            const nowId = Date.now();
-            redStudents.forEach((s, idx) => {
-                appState.reports.unshift({
-                    id: `rep_${nowId}_${idx}`,
-                    date: date,
-                    className: cls,
-                    studentNo: s.no,
-                    studentName: s.name,
-                    reason: appState.currentCheckMap[s.no]?.reason || 'Belirtilmedi',
-                    teacherName: appState.currentUser.name
+            try {
+                const batch = db.batch();
+                const now = Date.now();
+                redStudents.forEach((s, idx) => {
+                    const ref = APP_DATA_ROOT.collection('reports').doc();
+                    const item = {
+                        date: date,
+                        className: cls,
+                        studentNo: s.no,
+                        studentName: s.name,
+                        reason: appState.currentCheckMap[s.no]?.reason || 'Belirtilmedi',
+                        teacherName: appState.currentUser.name,
+                        createdAt: now + idx
+                    };
+                    batch.set(ref, item);
+                    appState.reports.unshift({ id: ref.id, ...item });
                 });
-            });
-
-            saveData(STORAGE_KEYS.REPORTS, appState.reports);
-            showToast(`${cls} sınıfı için ${redStudents.length} uygunsuz öğrenci yöneticiye gönderildi!`, 'success');
-            loadClassForCheck(); // Formu sıfırla (hepsi tekrar yeşil)
+                await batch.commit();
+                showToast(`${cls} sınıfı için ${redStudents.length} uygunsuz öğrenci buluta kaydedildi!`, 'success');
+                dateInput.value = '';
+                loadClassForCheck();
+            } catch (err) {
+                console.error(err);
+                showToast('Kayıt sırasında hata oluştu.', 'error');
+            }
         }
 
         // ==========================================
-        // YÖNETİCİ PANELİ: SEKME YÖNETİMİ
+        // YÖNETİCİ PANELİ
         // ==========================================
         function switchAdminTab(tab) {
             ['reports', 'teachers', 'classes'].forEach(t => {
                 document.getElementById(`admin-tab-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`admin-tab-btn-${t}`);
-                btn.className = 'admin-tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition';
+                document.getElementById(`admin-tab-btn-${t}`).className = 'admin-tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition';
             });
-
             document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`admin-tab-btn-${tab}`);
-            activeBtn.className = 'admin-tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition';
+            document.getElementById(`admin-tab-btn-${tab}`).className = 'admin-tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition';
 
-            if (tab === 'reports') {
-                populateAdminClassFilter();
-                renderAdminReports();
-            } else if (tab === 'teachers') {
-                renderAdminTeachers();
-            } else if (tab === 'classes') {
-                renderAdminClasses();
-            }
+            if (tab === 'reports') { populateAdminClassFilter(); renderAdminReports(); }
+            else if (tab === 'teachers') { renderAdminTeachers(); }
+            else if (tab === 'classes') { renderAdminClasses(); }
         }
 
-        // ==========================================
-        // YÖNETİCİ SEKME 1: RAPORLAR
-        // ==========================================
         function populateAdminClassFilter() {
             const select = document.getElementById('filter-class');
             const currentVal = select.value;
             select.innerHTML = '<option value="">Tüm Sınıflar</option>';
             Object.keys(appState.classes).sort().forEach(cls => {
                 const opt = document.createElement('option');
-                opt.value = cls;
-                opt.textContent = cls;
+                opt.value = cls; opt.textContent = cls;
                 select.appendChild(opt);
             });
             select.value = currentVal;
@@ -1271,24 +1142,17 @@
             const end = document.getElementById('filter-date-end').value;
             const cls = document.getElementById('filter-class').value;
             const q = document.getElementById('filter-search').value.toLowerCase().trim();
-
             return appState.reports.filter(r => {
                 if (start && r.date < start) return false;
                 if (end && r.date > end) return false;
                 if (cls && r.className !== cls) return false;
-                if (q) {
-                    const hay = `${r.studentName} ${r.studentNo} ${r.teacherName} ${r.reason} ${r.className}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
+                if (q && !`${r.studentName} ${r.studentNo} ${r.teacherName} ${r.reason} ${r.className}`.toLowerCase().includes(q)) return false;
                 return true;
             });
         }
 
         function clearReportFilters() {
-            document.getElementById('filter-date-start').value = '';
-            document.getElementById('filter-date-end').value = '';
-            document.getElementById('filter-class').value = '';
-            document.getElementById('filter-search').value = '';
+            ['filter-date-start', 'filter-date-end', 'filter-class', 'filter-search'].forEach(id => document.getElementById(id).value = '');
             renderAdminReports();
         }
 
@@ -1296,36 +1160,25 @@
             const today = getTodayISO();
             const all = appState.reports;
             const filtered = getFilteredReports();
-
-            // İstatistikler
-            const todayCount = all.filter(r => r.date === today).length;
-            document.getElementById('stat-today').textContent = todayCount;
+            document.getElementById('stat-today').textContent = all.filter(r => r.date === today).length;
             document.getElementById('stat-total').textContent = all.length;
 
-            const classFreq = {};
-            const studentFreq = {};
+            const classFreq = {}; const studentFreq = {};
             all.forEach(r => {
                 classFreq[r.className] = (classFreq[r.className] || 0) + 1;
                 const sKey = `${r.studentName} (${r.className})`;
                 studentFreq[sKey] = (studentFreq[sKey] || 0) + 1;
             });
-
             const topClass = Object.entries(classFreq).sort((a, b) => b[1] - a[1])[0];
             const topStudent = Object.entries(studentFreq).sort((a, b) => b[1] - a[1])[0];
-
             document.getElementById('stat-top-class').textContent = topClass ? `${topClass[0]} (${topClass[1]})` : '-';
             document.getElementById('stat-top-student').textContent = topStudent ? `${topStudent[0]} - ${topStudent[1]}x` : '-';
             document.getElementById('report-filtered-count').textContent = filtered.length;
 
-            // Tablo
             const tbody = document.getElementById('admin-reports-tbody');
             const emptyDiv = document.getElementById('admin-reports-empty');
             tbody.innerHTML = '';
-
-            if (filtered.length === 0) {
-                emptyDiv.classList.remove('hidden');
-                return;
-            }
+            if (filtered.length === 0) { emptyDiv.classList.remove('hidden'); return; }
             emptyDiv.classList.add('hidden');
 
             filtered.forEach(r => {
@@ -1339,39 +1192,29 @@
                     <td class="py-3 px-4"><span class="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-lg text-xs font-semibold">${r.reason}</span></td>
                     <td class="py-3 px-4 text-xs font-medium text-slate-600">${r.teacherName}</td>
                     <td class="py-3 px-4 text-right no-print">
-                        <button type="button" onclick="deleteReport('${r.id}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Kaydı Sil">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
+                        <button type="button" onclick="deleteReport('${r.id}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"><i class="fa-solid fa-trash-can"></i></button>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        function deleteReport(id) {
+        async function deleteReport(id) {
+            await APP_DATA_ROOT.collection('reports').doc(id).delete();
             appState.reports = appState.reports.filter(r => r.id !== id);
-            saveData(STORAGE_KEYS.REPORTS, appState.reports);
             renderAdminReports();
-            showToast('Kayıt silindi.', 'info');
+            showToast('Kayıt buluttan silindi.', 'info');
         }
 
         function exportReportsCSV() {
             const filtered = getFilteredReports();
-            if (filtered.length === 0) {
-                showToast('Dışa aktarılacak kayıt bulunamadı.', 'error');
-                return;
-            }
+            if (filtered.length === 0) { showToast('Dışa aktarılacak kayıt bulunamadı.', 'error'); return; }
             let csv = '\uFEFFTarih;Sınıf;Okul No;Öğrenci Adı;İhlal Nedeni;Kontrolü Yapan Öğretmen\n';
-            filtered.forEach(r => {
-                csv += `${r.date};${r.className};${r.studentNo};${r.studentName};${r.reason.replace(/;/g, ',')};${r.teacherName}\n`;
-            });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
+            filtered.forEach(r => { csv += `${r.date};${r.className};${r.studentNo};${r.studentName};${r.reason.replace(/;/g, ',')};${r.teacherName}\n`; });
             const a = document.createElement('a');
-            a.href = url;
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
             a.download = `Kilik_Kiyafet_Raporu_${getTodayISO()}.csv`;
             a.click();
-            URL.revokeObjectURL(url);
             showToast('Excel / CSV raporu indirildi.', 'success');
         }
 
@@ -1380,197 +1223,118 @@
             window.print();
         }
 
-        // ==========================================
-        // YÖNETİCİ SEKME 2: ÖĞRETMEN YÖNETİMİ
-        // ==========================================
+        // Öğretmen Profilleri
         function renderAdminTeachers() {
             const tbody = document.getElementById('admin-teachers-tbody');
             document.getElementById('teacher-total-badge').textContent = `${appState.teachers.length} Öğretmen`;
             tbody.innerHTML = '';
-
             appState.teachers.forEach(t => {
-                const isRevealed = !!appState.revealedPasswords[t.id];
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 transition';
                 tr.innerHTML = `
-                    <td class="py-3 px-4">
-                        <div class="font-bold text-navy-900">${t.name}</div>
-                        <div class="text-xs text-slate-500">${t.branch}</div>
-                    </td>
+                    <td class="py-3 px-4"><div class="font-bold text-navy-900">${t.name}</div><div class="text-xs text-slate-500">${t.branch}</div></td>
                     <td class="py-3 px-4 font-mono text-xs font-bold text-navy-800">${t.username}</td>
-                    <td class="py-3 px-4">
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono text-xs bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">${isRevealed ? t.password : '••••••'}</span>
-                            <button type="button" onclick="toggleRevealTeacherPass('${t.id}')" class="text-slate-400 hover:text-navy-800 text-xs">
-                                <i class="fa-solid ${isRevealed ? 'fa-eye-slash' : 'fa-eye'}"></i>
-                            </button>
-                        </div>
-                    </td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap">
-                        <button type="button" onclick="openEditTeacherModal('${t.id}')" class="px-2.5 py-1.5 text-xs font-bold text-navy-800 bg-blue-50 hover:bg-blue-100 rounded-lg mr-1 transition" title="Şifre Güncelle">
-                            <i class="fa-solid fa-key"></i>
-                        </button>
-                        <button type="button" onclick="deleteTeacher('${t.id}')" class="px-2.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition" title="Öğretmeni Sil">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </td>
+                    <td class="py-3 px-4 text-right"><button type="button" onclick="deleteTeacher('${t.id}')" class="px-2.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition"><i class="fa-solid fa-trash"></i></button></td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        function handleAddTeacher(e) {
+        async function handleAddTeacher(e) {
             e.preventDefault();
             const name = document.getElementById('new-t-name').value.trim();
             const branch = document.getElementById('new-t-branch').value.trim();
             const username = document.getElementById('new-t-username').value.trim();
-            const password = document.getElementById('new-t-password').value.trim();
-
-            if (appState.teachers.some(t => t.username === username)) {
-                showToast('Bu kullanıcı adı zaten kullanılıyor!', 'error');
-                return;
-            }
-
-            appState.teachers.push({
-                id: 't_' + Date.now(),
-                name, branch, username, password
-            });
-            saveData(STORAGE_KEYS.TEACHERS, appState.teachers);
+            const ref = await APP_DATA_ROOT.collection('teachers').add({ name, branch, username });
+            appState.teachers.push({ id: ref.id, name, branch, username });
             document.getElementById('add-teacher-form').reset();
             renderAdminTeachers();
-            showToast(`${name} sisteme eklendi. Artık bu bilgilerle giriş yapabilir.`, 'success');
+            showToast(`${name} profili eklendi.`, 'success');
         }
 
-        function toggleRevealTeacherPass(id) {
-            appState.revealedPasswords[id] = !appState.revealedPasswords[id];
-            renderAdminTeachers();
-        }
-
-        function openEditTeacherModal(id) {
-            const t = appState.teachers.find(x => x.id === id);
-            if (!t) return;
-            document.getElementById('edit-t-id').value = t.id;
-            document.getElementById('edit-t-display').textContent = t.name;
-            document.getElementById('edit-t-new-pass').value = t.password;
-            document.getElementById('edit-teacher-modal').classList.remove('hidden');
-        }
-
-        function closeEditTeacherModal() {
-            document.getElementById('edit-teacher-modal').classList.add('hidden');
-        }
-
-        function confirmUpdateTeacherPassword() {
-            const id = document.getElementById('edit-t-id').value;
-            const newPass = document.getElementById('edit-t-new-pass').value.trim();
-            if (!newPass) return;
-            const t = appState.teachers.find(x => x.id === id);
-            if (t) {
-                t.password = newPass;
-                saveData(STORAGE_KEYS.TEACHERS, appState.teachers);
-                renderAdminTeachers();
-                showToast(`${t.name} için şifre güncellendi.`, 'success');
-            }
-            closeEditTeacherModal();
-        }
-
-        function deleteTeacher(id) {
+        async function deleteTeacher(id) {
+            await APP_DATA_ROOT.collection('teachers').doc(id).delete();
             appState.teachers = appState.teachers.filter(t => t.id !== id);
-            saveData(STORAGE_KEYS.TEACHERS, appState.teachers);
             renderAdminTeachers();
-            showToast('Öğretmen sistemden silindi.', 'info');
+            showToast('Öğretmen profili silindi.', 'info');
         }
 
-        // ==========================================
-        // YÖNETİCİ SEKME 3: SINIF & ÖĞRENCİ YÜKLEME
-        // ==========================================
+        // Sınıflar (Buluta Kayıt)
+        async function syncClassesToCloud() {
+            await APP_DATA_ROOT.collection('meta').doc('classes').set({
+                classes: appState.classes,
+                classMeta: appState.classMeta
+            });
+        }
+
         function renderAdminClasses() {
             const grid = document.getElementById('admin-classes-grid');
             const names = Object.keys(appState.classes).sort();
             document.getElementById('class-total-badge').textContent = `${names.length} Sınıf`;
             grid.innerHTML = '';
-
             names.forEach(cls => {
                 const list = appState.classes[cls] || [];
-                const count = list.length;
-                const girlCount = list.filter(s => s.gender === 'Kız').length;
-                const boyCount = list.filter(s => s.gender === 'Erkek').length;
                 const meta = appState.classMeta[cls];
-
                 const card = document.createElement('div');
                 card.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-2';
                 card.innerHTML = `
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <div class="text-lg font-extrabold text-navy-900">${cls}</div>
-                            <div class="text-xs font-semibold text-slate-600">${count} Öğrenci (${girlCount} Kız, ${boyCount} Erkek)</div>
+                            <div class="text-xs font-semibold text-slate-600">${list.length} Öğrenci (${list.filter(s => s.gender === 'Kız').length} Kız, ${list.filter(s => s.gender === 'Erkek').length} Erkek)</div>
                         </div>
-                        <button type="button" onclick="deleteClass('${cls}')" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition" title="Sınıfı Sil">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
+                        <button type="button" onclick="deleteClass('${cls}')" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
-                    ${meta ? `
-                        <div class="pt-2 border-t border-slate-200/80 text-[11px] text-slate-500 space-y-0.5">
-                            ${meta.teacher ? `<div><strong>Öğrt:</strong> ${meta.teacher}</div>` : ''}
-                            ${meta.vicePrincipal ? `<div><strong>Müd. Yrd:</strong> ${meta.vicePrincipal}</div>` : ''}
-                            ${meta.area ? `<div class="truncate" title="${meta.area}"><strong>Alan:</strong> ${meta.area}</div>` : ''}
-                        </div>
-                    ` : ''}
+                    ${meta ? `<div class="pt-2 border-t border-slate-200/80 text-[11px] text-slate-500 space-y-0.5">
+                        ${meta.teacher ? `<div><strong>Öğrt:</strong> ${meta.teacher}</div>` : ''}
+                        ${meta.vicePrincipal ? `<div><strong>Müd. Yrd:</strong> ${meta.vicePrincipal}</div>` : ''}
+                        ${meta.area ? `<div class="truncate"><strong>Alan:</strong> ${meta.area}</div>` : ''}
+                    </div>` : ''}
                 `;
                 grid.appendChild(card);
             });
         }
 
-        function deleteClass(cls) {
+        async function deleteClass(cls) {
             delete appState.classes[cls];
             delete appState.classMeta[cls];
-            saveData(STORAGE_KEYS.CLASSES, appState.classes);
-            saveData(STORAGE_KEYS.CLASS_META, appState.classMeta);
+            await syncClassesToCloud();
             renderAdminClasses();
             populateAdminClassFilter();
             showToast(`${cls} sınıfı silindi.`, 'info');
         }
 
-        function handleAddManualStudent(e) {
+        async function handleAddManualStudent(e) {
             e.preventDefault();
             const cls = document.getElementById('manual-s-class').value.trim().toUpperCase();
             const no = document.getElementById('manual-s-no').value.trim();
             const name = document.getElementById('manual-s-name').value.trim().toUpperCase();
             const gender = document.getElementById('manual-s-gender').value || 'Erkek';
-
             if (!appState.classes[cls]) appState.classes[cls] = [];
             if (appState.classes[cls].some(s => String(s.no) === String(no))) {
-                showToast(`${cls} sınıfında ${no} numaralı öğrenci zaten var.`, 'error');
-                return;
+                showToast(`${cls} sınıfında ${no} numaralı öğrenci zaten var.`, 'error'); return;
             }
-
             appState.classes[cls].push({ no, name, gender });
-            saveData(STORAGE_KEYS.CLASSES, appState.classes);
+            await syncClassesToCloud();
             document.getElementById('manual-student-form').reset();
             renderAdminClasses();
             populateAdminClassFilter();
-            showToast(`${name} (${cls}) eklendi!`, 'success');
+            showToast(`${name} (${cls}) buluta eklendi!`, 'success');
         }
 
         function downloadSampleExcelTemplate() {
-            const rows = [
+            const ws = XLSX.utils.aoa_to_sheet([
                 ['Sınıf', 'Okul No', 'Ad Soyad', 'Cinsiyet'],
                 ['10/G', '295', 'AHMET TAHA YILMAZ', 'Erkek'],
-                ['10/G', '290', 'TUĞBA TEMİZEL', 'Kız'],
-                ['12/A', '501', 'EMRE CAN DEMİR', 'Erkek']
-            ];
-            const ws = XLSX.utils.aoa_to_sheet(rows);
+                ['10/G', '290', 'TUĞBA TEMİZEL', 'Kız']
+            ]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Ogrenci_Listesi');
             XLSX.writeFile(wb, 'Ornek_Sinif_Listesi.xlsx');
-            showToast('Örnek Excel şablonu indirildi.', 'success');
         }
 
-        // ==========================================
-        // e-OKUL .XLS/.XLSX & PDF AYRIŞTIRICI (PARSER)
-        // ==========================================
-        function normalizeTR(str) {
-            return String(str || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
-        }
+        // e-Okul Ayrıştırıcı
+        function normalizeTR(str) { return String(str || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
 
         function parseEOkulMatrix(rows, fileName) {
             let className = '';
@@ -1578,23 +1342,15 @@
             let headerIdx = -1;
             let colMap = { no: -1, firstName: -1, lastName: -1, fullName: -1, gender: -1, cls: -1 };
 
-            // 1. Üst satırlardan sınıf/şube, öğretmen ve başlık satırını bul
             for (let i = 0; i < Math.min(rows.length, 25); i++) {
                 const row = rows[i] || [];
                 const joined = row.map(c => String(c || '').trim()).filter(Boolean).join(' ');
                 const normJoined = normalizeTR(joined);
 
-                // Okul / Şube bilgisi yakalama (Örn: AMP - 10. Sınıf / G Şubesi (ULAŞTIRMA HİZMETLERİ ALANI ))
                 const classMatch = joined.match(/(\d{1,2})\s*\.?\s*Sınıf\s*\/\s*([A-ZÇĞİÖŞÜ])\s*Şubesi/i);
-                if (classMatch) {
-                    className = `${classMatch[1]}/${classMatch[2].toUpperCase()}`;
-                }
+                if (classMatch) className = `${classMatch[1]}/${classMatch[2].toUpperCase()}`;
                 const areaMatch = joined.match(/\(([^)]+ALANI[^)]*)\)/i);
-                if (areaMatch) {
-                    meta.area = areaMatch[1].trim();
-                }
-
-                // Sınıf Öğretmeni ve Müdür Yrd. yakalama
+                if (areaMatch) meta.area = areaMatch[1].trim();
                 if (normJoined.includes('sınıf öğretmeni')) {
                     const m = joined.match(/Sınıf\s*Öğretmeni\s*:\s*([^,\t]+)/i);
                     if (m) meta.teacher = m[1].replace(/Sınıf\s*Başkan.*$/i, '').trim();
@@ -1603,8 +1359,6 @@
                     const m = joined.match(/Müdür\s*Yrd\.?\s*:\s*([^,\t]+)/i);
                     if (m) meta.vicePrincipal = m[1].replace(/Sınıf\s*Başkan.*$/i, '').trim();
                 }
-
-                // Başlık satırını dinamik olarak tespit et
                 if (normJoined.includes('öğrenci no') || (normJoined.includes('adı') && normJoined.includes('soyad'))) {
                     headerIdx = i;
                     row.forEach((cell, colIdx) => {
@@ -1623,14 +1377,11 @@
 
             const students = [];
             const ignoredWords = ['kız öğrenci', 'erkek öğrenci', 'toplam öğrenci', 'sayfası', 'tarih', 'imza', 'okul müdürü'];
-
             if (headerIdx !== -1 && colMap.no !== -1) {
                 for (let i = headerIdx + 1; i < rows.length; i++) {
                     const row = rows[i] || [];
                     const joinedNorm = normalizeTR(row.join(' '));
-                    if (!joinedNorm) continue;
-                    if (ignoredWords.some(w => joinedNorm.includes(w))) continue;
-
+                    if (!joinedNorm || ignoredWords.some(w => joinedNorm.includes(w))) continue;
                     const rawNo = String(row[colMap.no] ?? '').trim();
                     if (!/^\d+$/.test(rawNo)) continue;
 
@@ -1641,64 +1392,44 @@
                         const fn = colMap.firstName !== -1 ? String(row[colMap.firstName] || '').trim() : '';
                         const ln = colMap.lastName !== -1 ? String(row[colMap.lastName] || '').trim() : '';
                         fullName = `${fn} ${ln}`.trim();
-
-                        // e-Okul birleştirilmiş hücrelerde soyadı sütunu kaydığından (ln boşsa)
-                        // çift isimli öğrenciler dahil Öğrenci No ile Cinsiyet arasındaki tüm metinleri birleştir
                         if (!ln) {
                             const endCol = colMap.gender !== -1 ? colMap.gender : row.length;
                             const parts = [];
                             for (let c = colMap.no + 1; c < endCol; c++) {
                                 const val = String(row[c] ?? '').trim();
-                                if (val && !/^\d+$/.test(val) && !/^(erkek|kız)$/i.test(val)) {
-                                    parts.push(val);
-                                }
+                                if (val && !/^\d+$/.test(val) && !/^(erkek|kız)$/i.test(val)) parts.push(val);
                             }
-                            if (parts.length > 0) {
-                                fullName = parts.join(' ').replace(/\s+/g, ' ').trim();
-                            }
+                            if (parts.length > 0) fullName = parts.join(' ').replace(/\s+/g, ' ').trim();
                         }
                     }
                     if (!fullName) continue;
-
                     let gender = '';
                     if (colMap.gender !== -1 && row[colMap.gender]) {
                         const g = normalizeTR(row[colMap.gender]);
                         gender = g.startsWith('k') ? 'Kız' : (g.startsWith('e') ? 'Erkek' : String(row[colMap.gender]).trim());
                     }
-
                     const rowClass = (colMap.cls !== -1 && row[colMap.cls])
                         ? String(row[colMap.cls]).trim().toUpperCase()
                         : (className || fileName.replace(/\.[^/.]+$/, '').toUpperCase().slice(0, 12));
-
                     students.push({ className: rowClass, no: rawNo, name: fullName.toLocaleUpperCase('tr-TR'), gender });
                 }
             }
-
-            if (!className && students.length > 0) {
-                className = students[0].className;
-            }
-
+            if (!className && students.length > 0) className = students[0].className;
             return { className: className || 'YENİ/A', meta, students };
         }
 
         function showImportPreview(parsed) {
             appState.pendingImport = parsed;
-            const card = document.getElementById('import-preview-card');
-            const summary = document.getElementById('preview-meta-summary');
-            const details = document.getElementById('preview-meta-details');
-            const tbody = document.getElementById('import-preview-tbody');
-
-            summary.textContent = `Sınıf: ${parsed.className} • Toplam ${parsed.students.length} öğrenci ayrıştırıldı`;
-            details.innerHTML = `
+            document.getElementById('preview-meta-summary').textContent = `Sınıf: ${parsed.className} • Toplam ${parsed.students.length} öğrenci ayrıştırıldı`;
+            document.getElementById('preview-meta-details').innerHTML = `
                 <span><strong>Sınıf Öğretmeni:</strong> ${parsed.meta.teacher || '-'}</span>
                 <span><strong>Müdür Yrd.:</strong> ${parsed.meta.vicePrincipal || '-'}</span>
                 <span><strong>Alan:</strong> ${parsed.meta.area || '-'}</span>
             `;
-
+            const tbody = document.getElementById('import-preview-tbody');
             tbody.innerHTML = '';
             parsed.students.forEach((s, idx) => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50';
                 tr.innerHTML = `
                     <td class="py-2 px-4 text-slate-400 font-mono">${idx + 1}</td>
                     <td class="py-2 px-4 font-bold text-navy-900">${s.className}</td>
@@ -1708,139 +1439,55 @@
                 `;
                 tbody.appendChild(tr);
             });
-
-            card.classList.remove('hidden');
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('import-preview-card').classList.remove('hidden');
         }
 
         function cancelImportPreview() {
             appState.pendingImport = null;
             document.getElementById('import-preview-card').classList.add('hidden');
-            showToast('İçe aktarma iptal edildi.', 'info');
         }
 
-        function confirmImportPreview() {
+        async function confirmImportPreview() {
             const p = appState.pendingImport;
             if (!p || p.students.length === 0) return;
-
             const grouped = {};
             p.students.forEach(s => {
                 if (!grouped[s.className]) grouped[s.className] = [];
                 grouped[s.className].push({ no: s.no, name: s.name, gender: s.gender || '' });
             });
-
-            let totalAdded = 0;
             Object.entries(grouped).forEach(([cls, list]) => {
                 appState.classes[cls] = list;
-                if (p.meta && (p.meta.teacher || p.meta.vicePrincipal || p.meta.area)) {
-                    appState.classMeta[cls] = p.meta;
-                }
-                totalAdded += list.length;
+                if (p.meta && (p.meta.teacher || p.meta.vicePrincipal || p.meta.area)) appState.classMeta[cls] = p.meta;
             });
-
-            saveData(STORAGE_KEYS.CLASSES, appState.classes);
-            saveData(STORAGE_KEYS.CLASS_META, appState.classMeta);
+            await syncClassesToCloud();
             appState.pendingImport = null;
             document.getElementById('import-preview-card').classList.add('hidden');
             renderAdminClasses();
             populateAdminClassFilter();
-            showToast(`${p.className} sınıfı (${totalAdded} öğrenci) başarıyla kaydedildi!`, 'success');
-        }
-
-        async function handlePDFUpload(file, statusBox) {
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                let fullText = '';
-                for (let p = 1; p <= pdf.numPages; p++) {
-                    const page = await pdf.getPage(p);
-                    const content = await page.getTextContent();
-                    fullText += content.items.map(item => item.str).join(' ') + '\n';
-                }
-
-                const classMatch = fullText.match(/(\d{1,2})\s*\.?\s*Sınıf\s*\/\s*([A-ZÇĞİÖŞÜ])\s*Şubesi/i);
-                const className = classMatch ? `${classMatch[1]}/${classMatch[2].toUpperCase()}` : file.name.replace(/\.pdf$/i, '').toUpperCase().slice(0, 12);
-                const teacherMatch = fullText.match(/Sınıf\s*Öğretmeni\s*:\s*([A-ZÇĞİÖŞÜ\s]{3,40})/i);
-                const vpMatch = fullText.match(/Müdür\s*Yrd\.?\s*:\s*([A-ZÇĞİÖŞÜ\s]{3,40})/i);
-
-                const students = [];
-                const regex = /\b(\d{1,5})\s+([A-ZÇĞİÖŞÜ]{2,}(?:\s+[A-ZÇĞİÖŞÜ]{2,}){1,4})\s+(Erkek|Kız)\b/gi;
-                let m;
-                while ((m = regex.exec(fullText)) !== null) {
-                    const no = m[1];
-                    const name = m[2].trim().toLocaleUpperCase('tr-TR');
-                    const gender = m[3].toLocaleLowerCase('tr-TR').startsWith('k') ? 'Kız' : 'Erkek';
-                    if (!students.some(s => s.no === no)) {
-                        students.push({ className, no, name, gender });
-                    }
-                }
-
-                if (students.length === 0) {
-                    statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-red-50 text-red-800 border border-red-200';
-                    statusBox.textContent = 'PDF içinde uygun öğrenci satırı (No + Ad Soyad + Cinsiyet) bulunamadı.';
-                    statusBox.classList.remove('hidden');
-                    return;
-                }
-
-                const meta = {
-                    school: '',
-                    area: '',
-                    teacher: teacherMatch ? teacherMatch[1].trim() : '',
-                    vicePrincipal: vpMatch ? vpMatch[1].trim() : ''
-                };
-                showImportPreview({ className, meta, students });
-                statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
-                statusBox.innerHTML = `<i class="fa-solid fa-file-pdf mr-1"></i> <strong>${file.name}</strong> okundu. <strong>${students.length}</strong> öğrenci önizlemeye aktarıldı.`;
-                statusBox.classList.remove('hidden');
-                showToast('PDF önizlemesi hazırlandı.', 'success');
-            } catch (err) {
-                statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-red-50 text-red-800 border border-red-200';
-                statusBox.textContent = 'PDF dosyası okunurken hata oluştu.';
-                statusBox.classList.remove('hidden');
-                showToast('PDF okunamadı.', 'error');
-            }
+            showToast(`${p.className} sınıfı buluta kaydedildi!`, 'success');
         }
 
         function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             const statusBox = document.getElementById('upload-status-box');
-            const ext = file.name.split('.').pop().toLowerCase();
-
-            if (ext === 'pdf') {
-                handlePDFUpload(file, statusBox);
-                event.target.value = '';
-                return;
-            }
-
-            // Gerçek e-Okul (.xls / .xlsx / .csv) Okuma - header: 1 matrisi
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-
+                    const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: '' });
                     const parsed = parseEOkulMatrix(rows, file.name);
                     if (parsed.students.length === 0) {
                         statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200';
-                        statusBox.textContent = 'Dosyada geçerli öğrenci satırı tespit edilemedi. Lütfen e-Okul OOG01001R030 formatında veya örnek şablonda yükleyin.';
-                        statusBox.classList.remove('hidden');
-                        showToast('Öğrenci listesi ayrıştırılamadı.', 'error');
-                        return;
+                        statusBox.textContent = 'Geçerli öğrenci satırı tespit edilemedi.';
+                        statusBox.classList.remove('hidden'); return;
                     }
-
                     showImportPreview(parsed);
                     statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
-                    statusBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> <strong>${file.name}</strong> ayrıştırıldı. <strong>${parsed.students.length}</strong> öğrenci aşağıdaki önizleme tablosunda onayınızı bekliyor.`;
+                    statusBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> <strong>${file.name}</strong> ayrıştırıldı. <strong>${parsed.students.length}</strong> öğrenci önizlemede.`;
                     statusBox.classList.remove('hidden');
-                    showToast('Dosya okundu! Lütfen önizlemeyi onaylayın.', 'success');
                 } catch (err) {
-                    statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-red-50 text-red-800 border border-red-200';
-                    statusBox.textContent = 'Dosya okunurken bir hata oluştu. Lütfen dosya formatını kontrol edin.';
-                    statusBox.classList.remove('hidden');
-                    showToast('Excel dosyası okunamadı.', 'error');
+                    showToast('Dosya okunamadı.', 'error');
                 }
                 event.target.value = '';
             };
