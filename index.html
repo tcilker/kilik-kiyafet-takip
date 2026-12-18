@@ -826,8 +826,8 @@
                 if (user) {
                     const email = (user.email || '').toLowerCase();
                     const username = email.split('@')[0];
-                    const role = (sessionStorage.getItem('kkt_login_role') || 'teacher');
-                    const isAdmin = role === 'admin' || username === 'tcilker';
+                    // Güvenlik: Yönetici yetkisi sadece doğrulanmış yönetici e-postasına verilir (sessionStorage manipülasyonu engellendi)
+                    const isAdmin = email === 'tcilker@okul.local';
 
                     appState.currentUser = {
                         uid: user.uid,
@@ -855,7 +855,7 @@
                     const d = classesDoc.data();
                     appState.classes = d.classes || {};
                     appState.classMeta = d.classMeta || {};
-                } else {
+                } else if (appState.currentUser && appState.currentUser.role === 'admin') {
                     appState.classes = JSON.parse(JSON.stringify(DEFAULT_CLASSES));
                     appState.classMeta = JSON.parse(JSON.stringify(DEFAULT_CLASS_META));
                     await APP_DATA_ROOT.collection('meta').doc('classes').set({
@@ -874,9 +874,18 @@
                     if (found) appState.currentUser.name = found.name;
                 }
 
-                // Raporları buluttan çek
-                const reportsSnap = await APP_DATA_ROOT.collection('reports').orderBy('createdAt', 'desc').get();
-                appState.reports = reportsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                // Raporları buluttan çek (Öğretmen sadece kendi eklediği raporları görebilir)
+                let reportsSnap;
+                if (appState.currentUser && appState.currentUser.role === 'admin') {
+                    reportsSnap = await APP_DATA_ROOT.collection('reports').orderBy('createdAt', 'desc').get();
+                } else {
+                    reportsSnap = await APP_DATA_ROOT.collection('reports')
+                        .where('createdByUid', '==', appState.currentUser.uid)
+                        .get();
+                }
+                appState.reports = reportsSnap.docs
+                    .map(doc => ({ id: doc.id, ...doc.data() }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
                 // Ders programlarını buluttan çek
                 const schedDoc = await APP_DATA_ROOT.collection('meta').doc('schedules').get();
@@ -1251,10 +1260,11 @@
                     const item = {
                         date: date,
                         className: cls,
-                        studentNo: s.no,
-                        studentName: s.name,
-                        reason: appState.currentCheckMap[s.no]?.reason || 'Belirtilmedi',
-                        teacherName: appState.currentUser.name,
+                        studentNo: String(s.no),
+                        studentName: String(s.name),
+                        reason: String(appState.currentCheckMap[s.no]?.reason || 'Belirtilmedi'),
+                        teacherName: String(appState.currentUser.name),
+                        createdByUid: appState.currentUser.uid,
                         createdAt: now + idx
                     };
                     batch.set(ref, item);
