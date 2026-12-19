@@ -81,6 +81,74 @@
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none no-print"></div>
 
     <!-- ========================================== -->
+    <!-- 1. GİRİŞ EKRANI (LOGIN VIEW)               -->
+    <!-- ========================================== -->
+    <div id="login-view" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 relative overflow-hidden">
+        <div class="absolute -top-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-blue-400/15 rounded-full blur-3xl"></div>
+
+        <div class="w-full max-w-md z-10">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-900 shadow-lg shadow-gold-500/30 mb-3 border-2 border-white/25">
+                    <i class="fa-solid fa-school text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold text-white tracking-tight">Okul Yönetim Portalı</h1>
+                <p class="text-blue-200 text-sm mt-1">Kılık Kıyafet & Akıllı Ders Programı Sistemi</p>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+                <div class="grid grid-cols-2 bg-slate-100 p-1.5 gap-1">
+                    <button type="button" id="tab-teacher-login" onclick="switchLoginRole('teacher')" class="py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-white text-navy-900 shadow-sm">
+                        <i class="fa-solid fa-chalkboard-user text-gold-600"></i> Öğretmen
+                    </button>
+                    <button type="button" id="tab-admin-login" onclick="switchLoginRole('admin')" class="py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-navy-900">
+                        <i class="fa-solid fa-user-tie"></i> Yönetici
+                    </button>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kullanıcı Adı veya E-posta</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="login-username" required autocomplete="username" placeholder="Örn: ogretmen1 veya tcilker"
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Şifre</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••"
+                                class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
+                            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 mt-2">
+                        <span>Sisteme Giriş Yap</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket text-gold-400"></i>
+                    </button>
+                </form>
+
+                <div class="px-6 pb-5">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center text-[11px] text-slate-600 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-navy-800"></i>
+                        <span>Firebase Authentication ile güvenli giriş aktiftir.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- 1.5. ANA MENÜ (HUB VIEW - 5 BUTON)         -->
     <!-- ========================================== -->
     <div id="hub-view" class="hidden min-h-screen flex flex-col bg-slate-100">
@@ -903,14 +971,30 @@
             { id: 'cum', label: 'Cuma' }
         ];
         const SCHED_HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+        // Sayfa Yüklendiğinde Oturumu Kontrol Et
+        window.onload = function() {
+            initTodayDates();
+            if (document.getElementById('quick-reasons-container')) {
+                renderQuickReasonButtons();
+            }
+            auth.onAuthStateChanged(async (user) => {
+                if (user) {
+                    const email = (user.email || '').toLowerCase();
+                    const username = email.split('@')[0] || '';
+                    const isAdmin = appState.loginRole === 'admin' || username === 'tcilker' || username === 'admin' || username === 'yonetici' || username === 'yönetici';
+                    appState.currentUser = {
+                        uid: user.uid,
+                        email: email,
+                        username: username,
+                        role: isAdmin ? 'admin' : 'teacher',
                         name: isAdmin ? 'Okul Müdürü' : username.toUpperCase()
                     };
                     await loadCloudData();
                     routeByUserRole();
                 } else {
                     appState.currentUser = null;
-                    document.getElementById('teacher-view').classList.add('hidden');
-                    document.getElementById('admin-view').classList.add('hidden');
+                    hideAllViews();
                     document.getElementById('login-view').classList.remove('hidden');
                 }
             });
@@ -1415,7 +1499,6 @@
             await saveScheduleData();
             renderSchedPrefs();
             showToast('Boş gün tercihi kaydedildi.', 'success');
-        }
         }
 
         async function logout() {
