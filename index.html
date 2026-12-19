@@ -762,7 +762,14 @@
                 }
             } catch (err) {
                 console.error('Evrak kaydetme hatası:', err);
-                showToast('Dosya kaydedilemedi. Lütfen 950 KB altında bir dosya seçin.', 'error');
+                const errCode = (err && err.code) ? err.code : '';
+                if (errCode === 'permission-denied') {
+                    showToast('Yükleme izni reddedildi! Firebase Firestore kurallarınızı kontrol edin.', 'error');
+                } else if (errCode === 'resource-exhausted' || (err.message && err.message.toLowerCase().includes('size'))) {
+                    showToast('Dosya boyutu Firestore sınırını (950 KB) aşıyor.', 'error');
+                } else {
+                    showToast(`Dosya kaydedilemedi (${errCode || 'Bilinmeyen hata'}).`, 'error');
+                }
                 throw err;
             }
         }
