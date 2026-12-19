@@ -720,30 +720,49 @@
 
         // ==========================================
         // EVRAK LİSTESİ & TAKİP MODÜLÜ
+        // (Her dosya ayrı dokümanda saklanır; 50+ öğretmen için limit sorunu olmaz)
         // ==========================================
         async function loadDocsData() {
             try {
+                // 1. Sadece evrak maddelerini (başlık/açıklama) meta dokümandan oku
                 const doc = await APP_DATA_ROOT.collection('meta').doc('evrak_listesi').get();
                 if (doc.exists) {
                     const d = doc.data();
                     appState.docItems = d.items || [];
-                    appState.docSubmissions = d.submissions || {};
+                } else {
+                    appState.docItems = [];
                 }
+
+                // 2. Her öğretmenin teslim/dosya kaydını ayrı dokümanlar koleksiyonundan çek
+                appState.docSubmissions = {};
+                const subSnap = await APP_DATA_ROOT.collection('evrak_submissions').get();
+                subSnap.docs.forEach(s => {
+                    appState.docSubmissions[s.id] = s.data();
+                });
             } catch (err) {
                 console.error('Evrak verisi okunamadı:', err);
                 showToast('Evrak listesi yüklenemedi.', 'error');
             }
         }
 
-        async function saveDocsData() {
+        async function saveDocItemsMeta() {
+            await APP_DATA_ROOT.collection('meta').doc('evrak_listesi').set({
+                items: appState.docItems
+            });
+        }
+
+        async function saveSingleDocSubmission(key, data) {
             try {
-                await APP_DATA_ROOT.collection('meta').doc('evrak_listesi').set({
-                    items: appState.docItems,
-                    submissions: appState.docSubmissions
-                });
+                if (data) {
+                    await APP_DATA_ROOT.collection('evrak_submissions').doc(key).set(data);
+                    appState.docSubmissions[key] = data;
+                } else {
+                    await APP_DATA_ROOT.collection('evrak_submissions').doc(key).delete();
+                    delete appState.docSubmissions[key];
+                }
             } catch (err) {
                 console.error('Evrak kaydetme hatası:', err);
-                showToast('Değişiklik buluta kaydedilemedi. Dosya boyutu çok büyük olabilir (max 700KB).', 'error');
+                showToast('Dosya kaydedilemedi. Lütfen 950 KB altında bir dosya seçin.', 'error');
                 throw err;
             }
         }
@@ -792,7 +811,7 @@
                 dueDate,
                 createdAt: Date.now()
             });
-            await saveDocsData();
+            await saveDocItemsMeta();
             document.getElementById('docs-add-form').reset();
             renderDocsAdminItems();
             showToast('Evrak maddesi listeye eklendi.', 'success');
@@ -800,12 +819,14 @@
 
         async function deleteDocItem(docId) {
             appState.docItems = appState.docItems.filter(i => i.id !== docId);
-            Object.keys(appState.docSubmissions).forEach(k => {
-                if (k.startsWith(docId + '__')) delete appState.docSubmissions[k];
-            });
-            await saveDocsData();
+            await saveDocItemsMeta();
+            const keysToDelete = Object.keys(appState.docSubmissions).filter(k => k.startsWith(docId + '__'));
+            for (const k of keysToDelete) {
+                await APP_DATA_ROOT.collection('evrak_submissions').doc(k).delete();
+                delete appState.docSubmissions[k];
+            }
             renderDocsAdminItems();
-            showToast('Evrak maddesi silindi.', 'info');
+            showToast('Evrak maddesi ve bağlı dosyalar silindi.', 'info');
         }
 
         function renderDocsAdminItems() {
@@ -987,19 +1008,15 @@
 
         async function toggleDocHandDelivered(docId, checked) {
             const key = `${docId}__${appState.currentUser.username}`;
-            if (checked) {
-                appState.docSubmissions[key] = {
-                    status: 'done',
-                    method: 'hand',
-                    fileName: '',
-                    fileData: '',
-                    updatedAt: Date.now()
-                };
-            } else {
-                delete appState.docSubmissions[key];
-            }
+            const data = checked ? {
+                status: 'done',
+                method: 'hand',
+                fileName: '',
+                fileData: '',
+                updatedAt: Date.now()
+            } : null;
             try {
-                await saveDocsData();
+                await saveSingleDocSubmission(key, data);
                 renderDocsTeacherView();
                 showToast(checked ? 'Elden teslim edildi olarak işaretlendi (Yeşil).' : 'İşaret kaldırıldı.', checked ? 'success' : 'info');
             } catch (e) {}
@@ -1008,16 +1025,17 @@
         function handleDocFileUpload(event, docId) {
             const file = event.target.files[0];
             if (!file) return;
-            const maxBytes = 700 * 1024; // Firestore doküman sınırı için güvenli boyut (~700KB)
+            // Her dosya kendi başına ayrı bir dokümanda saklandığı için 950 KB'a kadar güvenlidir
+            const maxBytes = 950 * 1024;
             if (file.size > maxBytes) {
-                showToast('Dosya boyutu çok büyük! Lütfen 700 KB altında bir PDF, Word, Excel veya JPEG seçin (veya elden teslim seçeneğini kullanın).', 'error');
+                showToast('Dosya boyutu çok büyük! Lütfen 950 KB altında bir PDF, Word, Excel veya JPEG seçin (veya elden teslim seçeneğini kullanın).', 'error');
                 event.target.value = '';
                 return;
             }
             const reader = new FileReader();
             reader.onload = async function(e) {
                 const key = `${docId}__${appState.currentUser.username}`;
-                appState.docSubmissions[key] = {
+                const data = {
                     status: 'done',
                     method: 'file',
                     fileName: file.name,
@@ -1026,7 +1044,7 @@
                     updatedAt: Date.now()
                 };
                 try {
-                    await saveDocsData();
+                    await saveSingleDocSubmission(key, data);
                     renderDocsTeacherView();
                     showToast(`${file.name} başarıyla yüklendi!`, 'success');
                 } catch (err) {}
