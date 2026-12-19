@@ -211,13 +211,13 @@
                 </button>
 
                 <!-- 4. EVRAK LİSTESİ -->
-                <button type="button" onclick="openComingSoon('Evrak Listesi')" class="group bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 rounded-3xl p-6 text-left shadow-sm transition-all flex flex-col justify-between gap-4 opacity-85">
-                    <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">
+                <button type="button" onclick="openModule('evrak-listesi')" class="group bg-white hover:bg-navy-900 border-2 border-slate-200 hover:border-gold-500 rounded-3xl p-6 text-left shadow-sm hover:shadow-xl transition-all flex flex-col justify-between gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-purple-50 group-hover:bg-gold-500 text-purple-600 group-hover:text-navy-900 flex items-center justify-center text-2xl transition-colors">
                         <i class="fa-solid fa-folder-open"></i>
                     </div>
                     <div>
-                        <div class="text-lg font-extrabold text-slate-700 tracking-tight">4. EVRAK LİSTESİ</div>
-                        <p class="text-xs text-slate-400 mt-1">Okul evrak ve doküman arşivi (Yakında eklenecek).</p>
+                        <div class="text-lg font-extrabold text-navy-900 group-hover:text-white tracking-tight">4. EVRAK LİSTESİ</div>
+                        <p class="text-xs text-slate-500 group-hover:text-blue-200 mt-1">İstenen evrak maddeleri, dosya yükleme (PDF/Word/Excel/JPEG) ve elden teslim takibi.</p>
                     </div>
                 </button>
 
@@ -236,104 +236,9 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- 2. ÖĞRETMEN PANELİ (TEACHER VIEW)          -->
+    <!-- 4.5. EVRAK LİSTESİ & TAKİP MODÜLÜ          -->
     <!-- ========================================== -->
-    <div id="teacher-view" class="hidden min-h-screen flex flex-col bg-slate-100 pb-28">
-        <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500">
-            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <button type="button" onclick="showHub()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-gold-400 flex items-center justify-center font-bold transition" title="Ana Menüye Dön">
-                        <i class="fa-solid fa-arrow-left text-lg"></i>
-                    </button>
-                    <div>
-                        <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Kılık Kıyafet • Öğretmen</div>
-                        <div id="teacher-display-name" class="text-sm sm:text-base font-bold leading-tight">Öğretmen</div>
-                    </div>
-                </div>
-                <button onclick="logout()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-red-500/20 text-white hover:text-red-200 text-xs font-semibold transition flex items-center gap-1.5 border border-white/10">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span class="hidden sm:inline">Çıkış Yap</span>
-                </button>
-            </div>
-        </header>
-
-        <main class="max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4 space-y-4 flex-1">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Sınıf Seçiniz</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-navy-800">
-                                <i class="fa-solid fa-users-rectangle"></i>
-                            </span>
-                            <select id="teacher-class-select" onchange="loadClassForCheck()" class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-500"></select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Kontrol Tarihi <span class="text-red-500">*</span></label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-navy-800">
-                                <i class="fa-solid fa-calendar-day"></i>
-                            </span>
-                            <input type="date" id="teacher-check-date" required class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-500">
-                        </div>
-                    </div>
-                </div>
-
-                <div id="quick-class-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
-
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </span>
-                    <input type="text" id="teacher-student-search" oninput="renderTeacherStudentList()" placeholder="Öğrenci adı veya okul numarası ile ara..."
-                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-center">
-                    <div class="text-[11px] font-bold text-slate-500 uppercase">Toplam</div>
-                    <div id="count-total" class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-0.5">0</div>
-                </div>
-                <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-200 shadow-sm text-center">
-                    <div class="text-[11px] font-bold text-emerald-700 uppercase">Uygun (Yeşil)</div>
-                    <div id="count-green" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">0</div>
-                </div>
-                <div class="bg-red-50 rounded-2xl p-3 border border-red-200 shadow-sm text-center">
-                    <div class="text-[11px] font-bold text-red-700 uppercase">Uygun Değil</div>
-                    <div id="count-red" class="text-xl sm:text-2xl font-extrabold text-red-600 mt-0.5">0</div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between px-1">
-                <p class="text-xs text-slate-500 font-medium">
-                    <i class="fa-solid fa-hand-pointer text-gold-600 mr-1"></i>
-                    Durum değiştirmek için öğrencinin üzerine dokunun.
-                </p>
-                <button type="button" onclick="resetAllToGreen()" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                    <i class="fa-solid fa-rotate-left"></i> Tümünü Yeşil Yap
-                </button>
-            </div>
-
-            <div id="teacher-student-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        </main>
-
-        <div class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 p-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-30">
-            <div class="max-w-4xl mx-auto">
-                <button type="button" onclick="saveInspection()" class="w-full py-3.5 px-6 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 active:scale-[0.99] text-white font-bold rounded-2xl shadow-lg shadow-navy-900/25 flex items-center justify-center gap-2.5 transition">
-                    <i class="fa-solid fa-cloud-arrow-up text-gold-400 text-lg"></i>
-                    <span>Kontrolü Kaydet ve Yöneticiye Gönder</span>
-                    <span id="save-btn-badge" class="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-bold hidden">0 İhlal</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 3. YÖNETİCİ PANELİ (ADMIN VIEW)            -->
-    <!-- ========================================== -->
-    <div id="admin-view" class="hidden min-h-screen flex flex-col bg-slate-100">
+    <div id="docs-view" class="hidden min-h-screen flex flex-col bg-slate-100">
         <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500 no-print">
             <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -341,318 +246,8 @@
                         <i class="fa-solid fa-arrow-left text-lg"></i>
                     </button>
                     <div>
-                        <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Kılık Kıyafet • Yönetici</div>
-                        <div class="text-sm sm:text-base font-bold leading-tight">Okul İdaresi Kontrol Merkezi</div>
-                    </div>
-                </div>
-                <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-red-500/20 text-white hover:text-red-200 text-xs font-semibold transition flex items-center gap-1.5 border border-white/10">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span class="hidden sm:inline">Çıkış Yap</span>
-                </button>
-            </div>
-
-            <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-white/10 pt-1">
-                <button type="button" onclick="switchAdminTab('reports')" id="admin-tab-btn-reports" class="admin-tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-clipboard-list"></i> Raporlar & Uygunsuz Listesi
-                </button>
-                <button type="button" onclick="switchAdminTab('teachers')" id="admin-tab-btn-teachers" class="admin-tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition">
-                    <i class="fa-solid fa-chalkboard-user"></i> Öğretmen Yönetimi
-                </button>
-                <button type="button" onclick="switchAdminTab('classes')" id="admin-tab-btn-classes" class="admin-tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition">
-                    <i class="fa-solid fa-file-excel"></i> Sınıf & Öğrenci Yükleme
-                </button>
-            </div>
-        </header>
-
-        <div class="hidden print-only p-4 text-center border-b-2 border-navy-900 mb-4">
-            <h1 class="text-xl font-bold uppercase">Okul Kılık Kıyafet Kontrolü - Uygunsuzluk Raporu</h1>
-            <p class="text-sm text-slate-600 mt-1" id="print-date-subtitle"></p>
-        </div>
-
-        <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 flex-1">
-            <!-- SEKME 1: RAPORLAR -->
-            <section id="admin-tab-reports" class="space-y-4">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <div class="text-xs font-bold text-slate-500 uppercase">Bugünkü İhlal</div>
-                            <div id="stat-today" class="text-2xl font-extrabold text-red-600 mt-1">0</div>
-                        </div>
-                        <div class="w-11 h-11 rounded-xl bg-red-50 text-red-500 flex items-center justify-center text-xl">
-                            <i class="fa-solid fa-calendar-xmark"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <div class="text-xs font-bold text-slate-500 uppercase">Toplam Kayıt</div>
-                            <div id="stat-total" class="text-2xl font-extrabold text-navy-900 mt-1">0</div>
-                        </div>
-                        <div class="w-11 h-11 rounded-xl bg-blue-50 text-navy-800 flex items-center justify-center text-xl">
-                            <i class="fa-solid fa-database"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div class="overflow-hidden">
-                            <div class="text-xs font-bold text-slate-500 uppercase">En Çok İhlal (Sınıf)</div>
-                            <div id="stat-top-class" class="text-xl font-extrabold text-amber-600 mt-1 truncate">-</div>
-                        </div>
-                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-users"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div class="overflow-hidden">
-                            <div class="text-xs font-bold text-slate-500 uppercase">En Çok İhlal (Öğrenci)</div>
-                            <div id="stat-top-student" class="text-sm sm:text-base font-extrabold text-navy-900 mt-1 truncate">-</div>
-                        </div>
-                        <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-user-clock"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3 no-print">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Başlangıç Tarihi</label>
-                            <input type="date" id="filter-date-start" onchange="renderAdminReports()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Bitiş Tarihi</label>
-                            <input type="date" id="filter-date-end" onchange="renderAdminReports()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Sınıf</label>
-                            <select id="filter-class" onchange="renderAdminReports()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
-                                <option value="">Tüm Sınıflar</option>
-                            </select>
-                        </div>
-                        <div class="lg:col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Öğrenci / Öğretmen / Neden Ara</label>
-                            <div class="flex gap-2">
-                                <input type="text" id="filter-search" oninput="renderAdminReports()" placeholder="Ad, no veya neden yazın..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                                <button type="button" onclick="clearReportFilters()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold whitespace-nowrap">Temizle</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                        <div class="text-xs text-slate-500 font-medium">
-                            Listelenen kayıt: <span id="report-filtered-count" class="font-bold text-navy-900">0</span>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="exportReportsCSV()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                                <i class="fa-solid fa-file-csv"></i> Excel / CSV İndir
-                            </button>
-                            <button type="button" onclick="printReports()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                                <i class="fa-solid fa-print text-gold-400"></i> Yazdır (A4)
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-table-wrapper">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
-                                    <th class="py-3 px-4 font-bold">Tarih</th>
-                                    <th class="py-3 px-4 font-bold">Sınıf</th>
-                                    <th class="py-3 px-4 font-bold">No</th>
-                                    <th class="py-3 px-4 font-bold">Öğrenci Adı</th>
-                                    <th class="py-3 px-4 font-bold">İhlal Nedeni / Not</th>
-                                    <th class="py-3 px-4 font-bold">Kontrolü Yapan</th>
-                                    <th class="py-3 px-4 font-bold text-right no-print">İşlem</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-reports-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
-                        </table>
-                    </div>
-                    <div id="admin-reports-empty" class="hidden py-12 text-center text-slate-400">
-                        <i class="fa-solid fa-circle-check text-4xl text-emerald-400 mb-2"></i>
-                        <p class="font-semibold text-slate-600">Seçilen kriterlere uygun ihlal kaydı bulunamadı.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEKME 2: ÖĞRETMEN YÖNETİMİ -->
-            <section id="admin-tab-teachers" class="hidden space-y-5">
-                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900 flex items-start gap-3">
-                    <i class="fa-solid fa-circle-info text-blue-600 text-base mt-0.5"></i>
-                    <div>
-                        <strong>Güvenli Hesap Yönetimi:</strong> Öğretmen şifreleri kodda veya tarayıcıda tutulmaz. Öğretmenlerin sisteme giriş yapabilmesi için <strong>Firebase Console → Authentication → Users → Add user</strong> bölümünden kullanıcı hesabı oluşturun (örn: <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200">ogretmen1@okul.local</code>).
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit">
-                        <h2 class="text-base font-bold text-navy-900 flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
-                            <i class="fa-solid fa-user-plus text-gold-600"></i> Öğretmen Profili Kaydet
-                        </h2>
-                        <form id="add-teacher-form" onsubmit="handleAddTeacher(event)" class="space-y-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Ad Soyad</label>
-                                <input type="text" id="new-t-name" required placeholder="Örn: Ayşe Demir" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Branş</label>
-                                <input type="text" id="new-t-branch" required placeholder="Örn: Matematik" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Kullanıcı Adı (Firebase E-posta ön eki)</label>
-                                <input type="text" id="new-t-username" required placeholder="Örn: ayse.demir" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-800">
-                            </div>
-                            <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2 mt-2">
-                                <i class="fa-solid fa-plus text-gold-400"></i> Öğretmeni Listeye Ekle
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-                            <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
-                                <i class="fa-solid fa-users-gear text-navy-800"></i> Kayıtlı Öğretmen Profilleri
-                            </h2>
-                            <span id="teacher-total-badge" class="bg-blue-50 text-navy-800 text-xs font-bold px-2.5 py-1 rounded-full">0 Öğretmen</span>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
-                                        <th class="py-3 px-4 font-bold">Ad Soyad / Branş</th>
-                                        <th class="py-3 px-4 font-bold">Kullanıcı Adı</th>
-                                        <th class="py-3 px-4 font-bold text-right">İşlem</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="admin-teachers-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEKME 3: SINIF & ÖĞRENCİ YÜKLEME -->
-            <section id="admin-tab-classes" class="hidden space-y-5">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-                        <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
-                            <div>
-                                <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
-                                    <i class="fa-solid fa-file-arrow-up text-emerald-600"></i> e-Okul Excel / PDF Listesi Yükle
-                                </h2>
-                                <p class="text-xs text-slate-500 mt-0.5">OOG01001R030 (.xls), .xlsx, .csv veya PDF dosyalarını otomatik ayrıştırır.</p>
-                            </div>
-                            <button type="button" onclick="downloadSampleExcelTemplate()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-download"></i> Örnek Şablon
-                            </button>
-                        </div>
-
-                        <label for="file-upload-input" class="block border-2 border-dashed border-slate-300 hover:border-navy-800 bg-slate-50 hover:bg-blue-50/40 rounded-2xl p-6 text-center cursor-pointer transition">
-                            <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center mx-auto mb-3 text-navy-800 text-xl">
-                                <i class="fa-solid fa-cloud-arrow-up"></i>
-                            </div>
-                            <div class="text-sm font-bold text-navy-900">Dosya Seçmek İçin Tıklayın</div>
-                            <div class="text-xs text-slate-500 mt-1">Desteklenenler: e-Okul .XLS, .XLSX, .CSV veya .PDF</div>
-                            <div class="text-[11px] text-slate-400 mt-2">Otomatik Algılama: <strong>Sınıf/Şube, Sınıf Öğretmeni, Müdür Yrd., No, Ad, Soyad, Cinsiyet</strong></div>
-                            <input type="file" id="file-upload-input" accept=".xlsx,.xls,.csv,.pdf" onchange="handleFileUpload(event)" class="hidden">
-                        </label>
-
-                        <div id="upload-status-box" class="hidden rounded-xl p-3 text-xs font-medium"></div>
-                    </div>
-
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-                        <h2 class="text-base font-bold text-navy-900 flex items-center gap-2 pb-2 border-b border-slate-100">
-                            <i class="fa-solid fa-user-graduate text-navy-800"></i> Manuel Öğrenci / Sınıf Ekle
-                        </h2>
-                        <form id="manual-student-form" onsubmit="handleAddManualStudent(event)" class="space-y-3">
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">Sınıf Adı</label>
-                                    <input type="text" id="manual-s-class" required placeholder="Örn: 9/A veya 10/G" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm uppercase font-bold focus:outline-none focus:ring-2 focus:ring-navy-800">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">Okul No</label>
-                                    <input type="text" id="manual-s-no" required placeholder="Örn: 412" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-800">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-3">
-                                <div class="col-span-2">
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">Öğrenci Ad Soyad</label>
-                                    <input type="text" id="manual-s-name" required placeholder="Örn: Mehmet Kaya" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">Cinsiyet</label>
-                                    <select id="manual-s-gender" class="w-full px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-navy-800">
-                                        <option value="Erkek">Erkek</option>
-                                        <option value="Kız">Kız</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-plus text-gold-400"></i> Sınıfa Öğrenci Ekle
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <div id="import-preview-card" class="hidden bg-white rounded-2xl border-2 border-gold-500 shadow-lg overflow-hidden">
-                    <div class="bg-navy-900 text-white p-4 flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <div class="text-[11px] font-bold text-gold-400 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-eye"></i> İçe Aktarma Önizlemesi & Onay
-                            </div>
-                            <div id="preview-meta-summary" class="text-sm font-bold mt-0.5">Sınıf: -</div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="cancelImportPreview()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">İptal</button>
-                            <button type="button" onclick="confirmImportPreview()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-extrabold shadow transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-check"></i> Sınıfı Buluta Kaydet / Güncelle
-                            </button>
-                        </div>
-                    </div>
-                    <div id="preview-meta-details" class="bg-amber-50/70 border-b border-amber-200/70 px-4 py-2.5 text-xs text-slate-700 flex flex-wrap gap-x-6 gap-y-1"></div>
-                    <div class="overflow-x-auto max-h-80 overflow-y-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead class="sticky top-0 bg-slate-50 shadow-sm">
-                                <tr class="text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
-                                    <th class="py-2.5 px-4 font-bold">S.No</th>
-                                    <th class="py-2.5 px-4 font-bold">Sınıf</th>
-                                    <th class="py-2.5 px-4 font-bold">Öğrenci No</th>
-                                    <th class="py-2.5 px-4 font-bold">Ad Soyad</th>
-                                    <th class="py-2.5 px-4 font-bold">Cinsiyet</th>
-                                </tr>
-                            </thead>
-                            <tbody id="import-preview-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
-                            <i class="fa-solid fa-layer-group text-gold-600"></i> Buluttaki Sınıflar ve Öğrenci Sayıları
-                        </h2>
-                        <span id="class-total-badge" class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full">0 Sınıf</span>
-                    </div>
-                    <div id="admin-classes-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 4. DERS PROGRAMI & YOKLUK DEFTERİ MODÜLÜ   -->
-    <!-- ========================================== -->
-    <div id="schedule-view" class="hidden min-h-screen flex flex-col bg-slate-100">
-        <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500 no-print">
-            <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <button type="button" onclick="showHub()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-gold-400 flex items-center justify-center font-bold transition" title="Ana Menüye Dön">
-                        <i class="fa-solid fa-arrow-left text-lg"></i>
-                    </button>
-                    <div>
-                        <div id="sched-role-subtitle" class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Ders Programı</div>
-                        <div class="text-sm sm:text-base font-bold leading-tight">Haftalık Dağıtım & Yokluk Defteri</div>
+                        <div id="docs-role-subtitle" class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Evrak Listesi</div>
+                        <div class="text-sm sm:text-base font-bold leading-tight">İdare Evrak Takip ve Teslim Sistemi</div>
                     </div>
                 </div>
                 <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-red-500/20 text-white hover:text-red-200 text-xs font-semibold transition flex items-center gap-1.5 border border-white/10">
@@ -662,211 +257,130 @@
             </div>
 
             <!-- Yönetici Sekmeleri -->
-            <div id="sched-admin-tabs" class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-white/10 pt-1">
-                <button type="button" onclick="switchSchedTab('grid')" id="sched-tab-btn-grid" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-table-cells"></i> Ders Dağıtım Programı
+            <div id="docs-admin-tabs" class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-white/10 pt-1">
+                <button type="button" onclick="switchDocsAdminTab('manage')" id="docs-tab-btn-manage" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-list-check"></i> Evrak Maddeleri & Yeni Talep
                 </button>
-                <button type="button" onclick="switchSchedTab('absence')" id="sched-tab-btn-absence" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition">
-                    <i class="fa-solid fa-user-clock"></i> Yokluk Defteri & Boş Ders Doldurma
-                </button>
-                <button type="button" onclick="switchSchedTab('prefs')" id="sched-tab-btn-prefs" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition">
-                    <i class="fa-solid fa-sliders"></i> Boş Gün & Ders Havuzu
+                <button type="button" onclick="switchDocsAdminTab('tracking')" id="docs-tab-btn-tracking" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-table-list"></i> Öğretmen Teslim Takibi
                 </button>
             </div>
         </header>
 
         <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 flex-1">
-            <!-- SEKME A: HAFTALIK DERS PROGRAMI -->
-            <section id="sched-tab-grid" class="space-y-4">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-end justify-between gap-3 no-print">
-                    <div id="sched-admin-controls" class="flex flex-wrap items-end gap-3 flex-1">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Görünüm</label>
-                            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                                <button type="button" id="sched-mode-teacher" onclick="setSchedViewMode('teacher')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-gold-400">Öğretmen</button>
-                                <button type="button" id="sched-mode-class" onclick="setSchedViewMode('class')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Şube / Sınıf</button>
+            <!-- ÖĞRETMEN GÖRÜNÜMÜ (LİSTE & YÜKLEME) -->
+            <section id="docs-teacher-section" class="hidden space-y-4">
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-center">
+                        <div class="text-[11px] font-bold text-slate-500 uppercase">Toplam Evrak</div>
+                        <div id="docs-t-total" class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 shadow-sm text-center">
+                        <div class="text-[11px] font-bold text-emerald-700 uppercase">Tamamlanan (Yeşil)</div>
+                        <div id="docs-t-done" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-red-50 rounded-2xl p-3.5 border border-red-200 shadow-sm text-center">
+                        <div class="text-[11px] font-bold text-red-700 uppercase">Bekleyen (Kırmızı)</div>
+                        <div id="docs-t-pending" class="text-xl sm:text-2xl font-extrabold text-red-600 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+                        <span>Genel Tamamlanma Oranı</span>
+                        <span id="docs-t-percent" class="text-navy-900">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="docs-t-bar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="docs-teacher-list" class="space-y-3"></div>
+            </section>
+
+            <!-- YÖNETİCİ SEKME 1: EVRAK MADDELERİ & YENİ TALEP -->
+            <section id="docs-admin-manage" class="hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit">
+                        <h2 class="text-base font-bold text-navy-900 flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                            <i class="fa-solid fa-file-circle-plus text-purple-600"></i> Yeni Evrak Maddesi Ekle
+                        </h2>
+                        <form id="docs-add-form" onsubmit="handleAddDocItem(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Evrak Başlığı *</label>
+                                <input type="text" id="doc-new-title" required placeholder="Örn: Yıllık Plan (2026-2027)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy-800">
                             </div>
-                        </div>
-                        <div class="min-w-[200px]">
-                            <label id="sched-entity-label" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Öğretmen Seçiniz</label>
-                            <select id="sched-entity-select" onchange="renderSchedGrid()" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900"></select>
-                        </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Açıklama / Not</label>
+                                <textarea id="doc-new-desc" rows="2" placeholder="Örn: PDF veya Word olarak yükleyiniz ya da idareye elden teslim ediniz." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Son Teslim Tarihi (İsteğe bağlı)</label>
+                                <input type="date" id="doc-new-due" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy-800">
+                            </div>
+                            <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2 mt-2">
+                                <i class="fa-solid fa-plus text-gold-400"></i> Listeye Madde Ekle
+                            </button>
+                        </form>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-900">
-                            Toplam: <strong id="sched-total-hours">0</strong> Ders Saati
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                            <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-check text-navy-800"></i> İstenen Evrak Maddeleri
+                            </h2>
+                            <span id="docs-admin-item-count" class="bg-purple-50 text-purple-800 text-xs font-bold px-2.5 py-1 rounded-full">0 Madde</span>
                         </div>
-                        <label id="sched-import-pdf-label" class="cursor-pointer px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5 transition">
-                            <i class="fa-solid fa-file-pdf"></i> PDF / Excel Program Aktar
-                            <input type="file" id="sched-import-file" accept=".pdf,.xlsx,.xls,.csv" onchange="handleScheduleFileImport(event)" class="hidden">
-                        </label>
-                        <button type="button" onclick="window.print()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
-                            <i class="fa-solid fa-print text-gold-400"></i> Programı Yazdır
-                        </button>
+                        <div id="docs-admin-items-list" class="space-y-2.5"></div>
                     </div>
+                </div>
+            </section>
+
+            <!-- YÖNETİCİ SEKME 2: ÖĞRETMEN TESLİM TAKİBİ -->
+            <section id="docs-admin-tracking" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-end justify-between gap-3 no-print">
+                    <div class="flex flex-wrap items-end gap-3 flex-1 min-w-[240px]">
+                        <div class="min-w-[220px]">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Evrak Maddesi Filtrele</label>
+                            <select id="docs-track-doc-filter" onchange="renderDocsAdminTracking()" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-navy-900">
+                                <option value="">Tüm Evrak Maddeleri</option>
+                            </select>
+                        </div>
+                        <div class="min-w-[180px]">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Durum</label>
+                            <select id="docs-track-status-filter" onchange="renderDocsAdminTracking()" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-navy-900">
+                                <option value="">Tümü</option>
+                                <option value="done">Sadece Tamamlananlar (Yeşil)</option>
+                                <option value="pending">Sadece Eksikler (Kırmızı)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.print()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-print text-gold-400"></i> Raporu Yazdır
+                    </button>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-center border-collapse min-w-[700px]">
+                        <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
-                                    <th class="py-3 px-2 border border-navy-800 w-24">Saat</th>
-                                    <th class="py-3 px-2 border border-navy-800">Pazartesi</th>
-                                    <th class="py-3 px-2 border border-navy-800">Salı</th>
-                                    <th class="py-3 px-2 border border-navy-800">Çarşamba</th>
-                                    <th class="py-3 px-2 border border-navy-800">Perşembe</th>
-                                    <th class="py-3 px-2 border border-navy-800">Cuma</th>
+                                <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 font-bold">Öğretmen</th>
+                                    <th class="py-3 px-4 font-bold">Evrak Maddesi</th>
+                                    <th class="py-3 px-4 font-bold">Durum</th>
+                                    <th class="py-3 px-4 font-bold">Teslim / Dosya</th>
+                                    <th class="py-3 px-4 font-bold">Tarih</th>
                                 </tr>
                             </thead>
-                            <tbody id="sched-grid-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+                            <tbody id="docs-tracking-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
                         </table>
                     </div>
-                </div>
-            </section>
-
-            <!-- SEKME B: YOKLUK DEFTERİ & BOŞ DERS DOLDURMA (EVRAK KÜREK ÖZELLİKLERİ) -->
-            <section id="sched-tab-absence" class="hidden space-y-4">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 no-print">
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-                        <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-2">
-                            <i class="fa-solid fa-user-xmark text-red-600"></i> Gelmeyen Öğretmeni Kaydet
-                        </h3>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tarih</label>
-                            <input type="date" id="abs-date" onchange="renderAbsencesAndFill()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Öğretmen</label>
-                            <select id="abs-teacher-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Yokluk Türü</label>
-                            <select id="abs-reason-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
-                                <option value="Raporlu">Raporlu</option>
-                                <option value="İzinli">İzinli (Mazeret / Yıllık)</option>
-                                <option value="Görevli İzinli">Görevli İzinli</option>
-                                <option value="Sevkli">Sevkli</option>
-                            </select>
-                        </div>
-                        <button type="button" onclick="addAbsenceRecord()" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs shadow transition">
-                            <i class="fa-solid fa-plus mr-1"></i> Yokluk Defterine Ekle
-                        </button>
-                    </div>
-
-                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                            <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2">
-                                <i class="fa-solid fa-wand-magic-sparkles text-gold-600"></i> Boş Kalan Dersler & Önerilen Öğretmenler
-                            </h3>
-                            <div class="flex gap-2">
-                                <button type="button" onclick="autoAssignEmptyLessons()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
-                                    <i class="fa-solid fa-bolt"></i> Tek Tıkla Otomatik Dağıt
-                                </button>
-                                <button type="button" onclick="window.print()" class="px-3 py-1.5 bg-navy-900 text-white rounded-xl text-xs font-bold">
-                                    <i class="fa-solid fa-print text-gold-400"></i> Yazdır
-                                </button>
-                            </div>
-                        </div>
-                        <div id="abs-today-list" class="flex flex-wrap gap-2"></div>
-                        <div id="empty-lessons-container" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEKME C: BOŞ GÜN TERCİHLERİ & DERS HAVUZU -->
-            <section id="sched-tab-prefs" class="hidden space-y-4">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <!-- 1. ÖĞRETMEN TANIMLAMA & TOPLU PDF AKTARMA -->
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                            <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2">
-                                <i class="fa-solid fa-chalkboard-user text-emerald-600"></i> Öğretmen Tanımlama
-                            </h3>
-                            <label class="cursor-pointer px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
-                                <i class="fa-solid fa-file-pdf"></i> PDF'ten Aktar
-                                <input type="file" accept=".pdf,.xlsx,.xls,.csv" onchange="handleTeacherListFileImport(event)" class="hidden">
-                            </label>
-                        </div>
-                        <form onsubmit="addTeacherFromScheduleTab(event)" class="space-y-2">
-                            <input type="text" id="sched-new-t-name" required placeholder="Ad Soyad (Örn: Mehmet Kaya)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
-                            <div class="grid grid-cols-2 gap-2">
-                                <input type="text" id="sched-new-t-branch" required placeholder="Branş (Örn: Tarih)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
-                                <input type="text" id="sched-new-t-user" required placeholder="Kullanıcı adı" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
-                            </div>
-                            <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition">
-                                <i class="fa-solid fa-user-plus mr-1"></i> Öğretmen Ekle
-                            </button>
-                        </form>
-                        <div id="sched-teachers-list-mini" class="max-h-40 overflow-y-auto space-y-1 pt-2 border-t border-slate-100 text-xs"></div>
-                    </div>
-
-                    <!-- 2. DERS HAVUZU -->
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-                        <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-2">
-                            <i class="fa-solid fa-book-open text-navy-800"></i> Ders Havuzu Tanımlama
-                        </h3>
-                        <form onsubmit="addSchedSubject(event)" class="flex gap-2">
-                            <input type="text" id="new-sched-subject" required placeholder="Örn: Matematik, Ulaştırma, Edebiyat" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
-                            <button type="submit" class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-bold">Ekle</button>
-                        </form>
-                        <div id="sched-subjects-chips" class="flex flex-wrap gap-2 max-h-52 overflow-y-auto pt-1"></div>
-                    </div>
-
-                    <!-- 3. ÖĞRETMEN BOŞ GÜN TERCİHİ -->
-                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-                        <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-2">
-                            <i class="fa-solid fa-calendar-check text-gold-600"></i> Öğretmen Boş Gün Tercihi
-                        </h3>
-                        <p class="text-xs text-slate-500">Seçilen öğretmen için tercih edilen boş günü işaretleyin; programda sarı yıldızla vurgulanır.</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <select id="pref-teacher-select" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"></select>
-                            <select id="pref-day-select" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
-                                <option value="">Tercih Yok</option>
-                                <option value="pzt">Pazartesi</option>
-                                <option value="sal">Salı</option>
-                                <option value="car">Çarşamba</option>
-                                <option value="per">Perşembe</option>
-                                <option value="cum">Cuma</option>
-                            </select>
-                        </div>
-                        <button type="button" onclick="saveTeacherDayOff()" class="w-full py-2.5 bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold rounded-xl text-xs shadow">
-                            Boş Gün Tercihini Buluta Kaydet
-                        </button>
-                        <div id="prefs-summary-list" class="space-y-1 text-xs text-slate-600 pt-2"></div>
+                    <div id="docs-tracking-empty" class="hidden py-10 text-center text-slate-400 text-sm">
+                        Kriterlere uygun kayıt bulunamadı.
                     </div>
                 </div>
             </section>
         </main>
-    </div>
-
-    <!-- MODAL: DERS ATAMA (YÖNETİCİ) -->
-    <div id="sched-lesson-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-sm p-4 no-print">
-        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
-            <div class="bg-navy-900 text-white p-4 flex items-center justify-between border-b-2 border-gold-500">
-                <div>
-                    <div class="text-[11px] font-bold text-gold-400 uppercase">Ders Atama / Düzenleme</div>
-                    <div id="sched-modal-title" class="text-sm font-bold">-</div>
-                </div>
-                <button type="button" onclick="closeSchedModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="saveSchedLesson(event)" class="p-5 space-y-3">
-                <div>
-                    <label id="sched-modal-partner-label" class="block text-xs font-bold text-slate-600 uppercase mb-1">Sınıf</label>
-                    <select id="sched-modal-partner" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ders Adı</label>
-                    <select id="sched-modal-subject" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
-                </div>
-                <div class="flex gap-2 pt-2">
-                    <button type="button" id="sched-modal-del-btn" onclick="deleteSchedLesson()" class="hidden px-3 py-2.5 bg-red-50 text-red-700 rounded-xl text-xs font-bold border border-red-200"><i class="fa-solid fa-trash"></i></button>
-                    <button type="button" onclick="closeSchedModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">İptal</button>
-                    <button type="submit" class="flex-1 py-2.5 bg-navy-900 text-white rounded-xl text-xs font-bold shadow">Kaydet</button>
-                </div>
-            </form>
-        </div>
     </div>
 
     <!-- MODAL: KAYDEDİLMEMİŞ DEĞİŞİKLİK UYARISI -->
@@ -990,7 +504,10 @@
             schedSubstitutions: {},
             schedMode: 'teacher',
             schedActiveEntity: '',
-            schedModalCtx: null
+            schedModalCtx: null,
+            // Evrak Listesi & Takip Verileri
+            docItems: [],
+            docSubmissions: {} // { `${docId}__${username}`: { status, method, fileName, fileType, fileData, updatedAt } }
         };
 
         const SCHED_DAYS = [
@@ -1163,7 +680,7 @@
         }
 
         function hideAllViews() {
-            ['login-view', 'hub-view', 'teacher-view', 'admin-view', 'schedule-view'].forEach(id => {
+            ['login-view', 'hub-view', 'teacher-view', 'admin-view', 'schedule-view', 'docs-view'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
             });
@@ -1195,7 +712,327 @@
             } else if (mod === 'ders-programi') {
                 document.getElementById('schedule-view').classList.remove('hidden');
                 initScheduleModule();
+            } else if (mod === 'evrak-listesi') {
+                document.getElementById('docs-view').classList.remove('hidden');
+                initDocsModule();
             }
+        }
+
+        // ==========================================
+        // EVRAK LİSTESİ & TAKİP MODÜLÜ
+        // ==========================================
+        async function loadDocsData() {
+            try {
+                const doc = await APP_DATA_ROOT.collection('meta').doc('evrak_listesi').get();
+                if (doc.exists) {
+                    const d = doc.data();
+                    appState.docItems = d.items || [];
+                    appState.docSubmissions = d.submissions || {};
+                }
+            } catch (err) {
+                console.error('Evrak verisi okunamadı:', err);
+                showToast('Evrak listesi yüklenemedi.', 'error');
+            }
+        }
+
+        async function saveDocsData() {
+            try {
+                await APP_DATA_ROOT.collection('meta').doc('evrak_listesi').set({
+                    items: appState.docItems,
+                    submissions: appState.docSubmissions
+                });
+            } catch (err) {
+                console.error('Evrak kaydetme hatası:', err);
+                showToast('Değişiklik buluta kaydedilemedi. Dosya boyutu çok büyük olabilir (max 700KB).', 'error');
+                throw err;
+            }
+        }
+
+        async function initDocsModule() {
+            await loadDocsData();
+            const isAdmin = appState.currentUser && appState.currentUser.role === 'admin';
+            document.getElementById('docs-role-subtitle').textContent = isAdmin ? 'Evrak Listesi • Yönetici' : 'Evrak Listesi • Öğretmen';
+            document.getElementById('docs-admin-tabs').classList.toggle('hidden', !isAdmin);
+            document.getElementById('docs-teacher-section').classList.toggle('hidden', isAdmin);
+            document.getElementById('docs-admin-manage').classList.toggle('hidden', !isAdmin);
+            document.getElementById('docs-admin-tracking').classList.add('hidden');
+
+            if (isAdmin) {
+                switchDocsAdminTab('manage');
+            } else {
+                renderDocsTeacherView();
+            }
+        }
+
+        function switchDocsAdminTab(tab) {
+            ['manage', 'tracking'].forEach(t => {
+                document.getElementById(`docs-admin-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`docs-tab-btn-${t}`);
+                if (btn) btn.className = 'whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition';
+            });
+            document.getElementById(`docs-admin-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`docs-tab-btn-${tab}`);
+            if (activeBtn) activeBtn.className = 'whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition';
+
+            if (tab === 'manage') renderDocsAdminItems();
+            else if (tab === 'tracking') { populateDocsFilterSelect(); renderDocsAdminTracking(); }
+        }
+
+        async function handleAddDocItem(e) {
+            e.preventDefault();
+            const title = document.getElementById('doc-new-title').value.trim();
+            const desc = document.getElementById('doc-new-desc').value.trim();
+            const dueDate = document.getElementById('doc-new-due').value;
+            if (!title) return;
+
+            appState.docItems.push({
+                id: 'doc_' + Date.now(),
+                title,
+                desc,
+                dueDate,
+                createdAt: Date.now()
+            });
+            await saveDocsData();
+            document.getElementById('docs-add-form').reset();
+            renderDocsAdminItems();
+            showToast('Evrak maddesi listeye eklendi.', 'success');
+        }
+
+        async function deleteDocItem(docId) {
+            appState.docItems = appState.docItems.filter(i => i.id !== docId);
+            Object.keys(appState.docSubmissions).forEach(k => {
+                if (k.startsWith(docId + '__')) delete appState.docSubmissions[k];
+            });
+            await saveDocsData();
+            renderDocsAdminItems();
+            showToast('Evrak maddesi silindi.', 'info');
+        }
+
+        function renderDocsAdminItems() {
+            const listEl = document.getElementById('docs-admin-items-list');
+            document.getElementById('docs-admin-item-count').textContent = `${appState.docItems.length} Madde`;
+            if (appState.docItems.length === 0) {
+                listEl.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm">Henüz istenen evrak maddesi eklenmedi. Sol taraftaki formdan ekleyebilirsiniz.</div>';
+                return;
+            }
+            const totalTeachers = appState.teachers.length || 1;
+            listEl.innerHTML = appState.docItems.map((item, idx) => {
+                const doneCount = appState.teachers.filter(t => {
+                    const sub = appState.docSubmissions[`${item.id}__${t.username}`];
+                    return sub && sub.status === 'done';
+                }).length;
+                const pct = Math.round((doneCount / totalTeachers) * 100);
+                return `
+                    <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="bg-navy-900 text-gold-400 text-[11px] font-extrabold px-2 py-0.5 rounded-lg">${idx + 1}</span>
+                                <h4 class="font-bold text-navy-900 text-sm">${item.title}</h4>
+                                ${item.dueDate ? `<span class="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg"><i class="fa-regular fa-calendar mr-1"></i>Son: ${item.dueDate}</span>` : ''}
+                            </div>
+                            ${item.desc ? `<p class="text-xs text-slate-600 mt-1">${item.desc}</p>` : ''}
+                            <div class="mt-2.5 flex items-center gap-2">
+                                <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden max-w-[200px]">
+                                    <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
+                                </div>
+                                <span class="text-[11px] font-bold text-slate-600">${doneCount}/${appState.teachers.length} Öğretmen Tamamladı</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deleteDocItem('${item.id}')" class="px-3 py-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition shrink-0 self-start sm:self-center">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Sil
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function populateDocsFilterSelect() {
+            const sel = document.getElementById('docs-track-doc-filter');
+            const prev = sel.value;
+            sel.innerHTML = '<option value="">Tüm Evrak Maddeleri</option>' +
+                appState.docItems.map(i => `<option value="${i.id}">${i.title}</option>`).join('');
+            sel.value = prev;
+        }
+
+        function renderDocsAdminTracking() {
+            const docFilter = document.getElementById('docs-track-doc-filter').value;
+            const statusFilter = document.getElementById('docs-track-status-filter').value;
+            const tbody = document.getElementById('docs-tracking-tbody');
+            const emptyEl = document.getElementById('docs-tracking-empty');
+
+            const items = docFilter ? appState.docItems.filter(i => i.id === docFilter) : appState.docItems;
+            const rows = [];
+            appState.teachers.forEach(t => {
+                items.forEach(item => {
+                    const key = `${item.id}__${t.username}`;
+                    const sub = appState.docSubmissions[key];
+                    const isDone = sub && sub.status === 'done';
+                    if (statusFilter === 'done' && !isDone) return;
+                    if (statusFilter === 'pending' && isDone) return;
+                    rows.push({ teacher: t, item, sub, isDone, key });
+                });
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+            tbody.innerHTML = rows.map(r => {
+                const statusBadge = r.isDone
+                    ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-circle-check"></i> Tamamlandı</span>`
+                    : `<span class="inline-flex items-center gap-1 bg-red-100 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-circle-xmark"></i> Eksik</span>`;
+
+                let deliveryInfo = '<span class="text-slate-400">-</span>';
+                if (r.isDone) {
+                    if (r.sub.method === 'file' && r.sub.fileData) {
+                        deliveryInfo = `<button type="button" onclick="downloadDocSubmission('${r.key}')" class="inline-flex items-center gap-1.5 text-navy-800 hover:text-navy-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition"><i class="fa-solid fa-download"></i> ${r.sub.fileName || 'Dosyayı İndir'}</button>`;
+                    } else if (r.sub.method === 'hand') {
+                        deliveryInfo = `<span class="inline-flex items-center gap-1 text-emerald-700 font-bold text-[11px]"><i class="fa-solid fa-handshake"></i> Elden Teslim Edildi</span>`;
+                    }
+                }
+                const dateText = (r.isDone && r.sub.updatedAt) ? new Date(r.sub.updatedAt).toLocaleDateString('tr-TR') : '-';
+
+                return `<tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4"><div class="font-bold text-navy-900">${r.teacher.name}</div><div class="text-[11px] text-slate-500">${r.teacher.branch || ''}</div></td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${r.item.title}</td>
+                    <td class="py-3 px-4">${statusBadge}</td>
+                    <td class="py-3 px-4">${deliveryInfo}</td>
+                    <td class="py-3 px-4 text-[11px] font-mono text-slate-600">${dateText}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function downloadDocSubmission(key) {
+            const sub = appState.docSubmissions[key];
+            if (!sub || !sub.fileData) return;
+            const a = document.createElement('a');
+            a.href = sub.fileData;
+            a.download = sub.fileName || 'evrak';
+            a.click();
+        }
+
+        function renderDocsTeacherView() {
+            const username = appState.currentUser.username;
+            const listEl = document.getElementById('docs-teacher-list');
+            const total = appState.docItems.length;
+            let doneCount = 0;
+
+            if (total === 0) {
+                listEl.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200"><i class="fa-solid fa-folder-open text-4xl mb-2"></i><p class="font-semibold">İdare tarafından henüz evrak talebi oluşturulmadı.</p></div>';
+                document.getElementById('docs-t-total').textContent = '0';
+                document.getElementById('docs-t-done').textContent = '0';
+                document.getElementById('docs-t-pending').textContent = '0';
+                document.getElementById('docs-t-percent').textContent = '0%';
+                document.getElementById('docs-t-bar').style.width = '0%';
+                return;
+            }
+
+            listEl.innerHTML = appState.docItems.map((item, idx) => {
+                const key = `${item.id}__${username}`;
+                const sub = appState.docSubmissions[key];
+                const isDone = sub && sub.status === 'done';
+                if (isDone) doneCount++;
+                const isHand = isDone && sub.method === 'hand';
+                const hasFile = isDone && sub.method === 'file' && sub.fileName;
+
+                return `
+                    <div class="rounded-2xl border-2 p-4 sm:p-5 transition-all shadow-sm ${isDone ? 'bg-emerald-50/80 border-emerald-500' : 'bg-white border-red-400'}">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-extrabold text-white shrink-0 ${isDone ? 'bg-emerald-600' : 'bg-red-600'}">${idx + 1}</span>
+                                    <h4 class="font-extrabold text-sm sm:text-base ${isDone ? 'text-emerald-950' : 'text-red-950'}">${item.title}</h4>
+                                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isDone ? 'bg-emerald-600 text-white' : 'bg-red-100 text-red-700'}">
+                                        ${isDone ? '<i class="fa-solid fa-check mr-1"></i>Tamamlandı' : '<i class="fa-solid fa-clock mr-1"></i>Bekliyor'}
+                                    </span>
+                                    ${item.dueDate ? `<span class="text-[11px] font-semibold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-lg">Son Tarih: ${item.dueDate}</span>` : ''}
+                                </div>
+                                ${item.desc ? `<p class="text-xs text-slate-600 mt-1.5 pl-9">${item.desc}</p>` : ''}
+                                ${hasFile ? `<div class="mt-2 pl-9 flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-white border border-emerald-300 px-2.5 py-1 rounded-lg">
+                                        <i class="fa-solid fa-paperclip"></i> Yüklenen: ${sub.fileName}
+                                    </span>
+                                    <button type="button" onclick="downloadDocSubmission('${key}')" class="text-[11px] font-bold text-navy-800 hover:underline"><i class="fa-solid fa-download"></i> İndir</button>
+                                </div>` : ''}
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2.5 pl-9 lg:pl-0 shrink-0">
+                                <!-- Dosya Yükle (PDF, Word, Excel, JPEG) -->
+                                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-cloud-arrow-up text-gold-400"></i>
+                                    <span>${hasFile ? 'Dosyayı Değiştir' : 'Dosya Yükle'}</span>
+                                    <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onchange="handleDocFileUpload(event, '${item.id}')" class="hidden">
+                                </label>
+
+                                <!-- Elden Teslim Ettim Seçeneği -->
+                                <label class="cursor-pointer px-3.5 py-2.5 rounded-xl border-2 text-xs font-bold flex items-center gap-2 transition select-none ${isHand ? 'bg-emerald-600 border-emerald-600 text-white shadow' : 'bg-white border-slate-300 text-slate-700 hover:border-emerald-500'}">
+                                    <input type="checkbox" ${isHand ? 'checked' : ''} onchange="toggleDocHandDelivered('${item.id}', this.checked)" class="w-4 h-4 accent-emerald-600 rounded">
+                                    <span>Elden Teslim Ettim</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const pct = Math.round((doneCount / total) * 100);
+            document.getElementById('docs-t-total').textContent = total;
+            document.getElementById('docs-t-done').textContent = doneCount;
+            document.getElementById('docs-t-pending').textContent = total - doneCount;
+            document.getElementById('docs-t-percent').textContent = `${pct}%`;
+            document.getElementById('docs-t-bar').style.width = `${pct}%`;
+        }
+
+        async function toggleDocHandDelivered(docId, checked) {
+            const key = `${docId}__${appState.currentUser.username}`;
+            if (checked) {
+                appState.docSubmissions[key] = {
+                    status: 'done',
+                    method: 'hand',
+                    fileName: '',
+                    fileData: '',
+                    updatedAt: Date.now()
+                };
+            } else {
+                delete appState.docSubmissions[key];
+            }
+            try {
+                await saveDocsData();
+                renderDocsTeacherView();
+                showToast(checked ? 'Elden teslim edildi olarak işaretlendi (Yeşil).' : 'İşaret kaldırıldı.', checked ? 'success' : 'info');
+            } catch (e) {}
+        }
+
+        function handleDocFileUpload(event, docId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const maxBytes = 700 * 1024; // Firestore doküman sınırı için güvenli boyut (~700KB)
+            if (file.size > maxBytes) {
+                showToast('Dosya boyutu çok büyük! Lütfen 700 KB altında bir PDF, Word, Excel veya JPEG seçin (veya elden teslim seçeneğini kullanın).', 'error');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const key = `${docId}__${appState.currentUser.username}`;
+                appState.docSubmissions[key] = {
+                    status: 'done',
+                    method: 'file',
+                    fileName: file.name,
+                    fileType: file.type || '',
+                    fileData: e.target.result,
+                    updatedAt: Date.now()
+                };
+                try {
+                    await saveDocsData();
+                    renderDocsTeacherView();
+                    showToast(`${file.name} başarıyla yüklendi!`, 'success');
+                } catch (err) {}
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
         }
 
         // --- DERS PROGRAMI & YOKLUK DEFTERİ FONKSİYONLARI ---
