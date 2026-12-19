@@ -81,73 +81,90 @@
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none no-print"></div>
 
     <!-- ========================================== -->
-    <!-- 1. GİRİŞ EKRANI (LOGIN VIEW)               -->
+    <!-- 1.5. ANA MENÜ (HUB VIEW - 5 BUTON)         -->
     <!-- ========================================== -->
-    <div id="login-view" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 relative overflow-hidden">
-        <div class="absolute -top-24 -left-24 w-72 h-72 bg-gold-500/15 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-blue-500/15 rounded-full blur-3xl"></div>
-
-        <div class="w-full max-w-md z-10">
-            <div class="text-center mb-6">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-900 shadow-lg shadow-gold-500/30 mb-3 border-2 border-white/20">
-                    <i class="fa-solid fa-user-shield text-3xl"></i>
+    <div id="hub-view" class="hidden min-h-screen flex flex-col bg-slate-100">
+        <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500">
+            <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-900 flex items-center justify-center font-bold shadow">
+                        <i class="fa-solid fa-school text-lg"></i>
+                    </div>
+                    <div>
+                        <div id="hub-role-badge" class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Okul Portalı</div>
+                        <div id="hub-user-name" class="text-sm sm:text-base font-bold leading-tight">Kullanıcı</div>
+                    </div>
                 </div>
-                <h1 class="text-2xl font-extrabold text-white tracking-tight">Kılık Kıyafet Takip</h1>
-                <p class="text-blue-200 text-sm mt-1">Kurumsal Okul Kontrol & Raporlama Sistemi</p>
+                <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-red-500/20 text-white hover:text-red-200 text-xs font-semibold transition flex items-center gap-1.5 border border-white/10">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Çıkış Yap</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1 flex flex-col justify-center">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">Ana Menü</h2>
+                <p class="text-slate-500 text-sm mt-1">İşlem yapmak istediğiniz modülü seçiniz.</p>
             </div>
 
-            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
-                <div class="grid grid-cols-2 bg-slate-100 p-1.5 gap-1">
-                    <button type="button" id="tab-teacher-login" onclick="switchLoginRole('teacher')" class="py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-white text-navy-900 shadow-sm">
-                        <i class="fa-solid fa-chalkboard-user text-gold-600"></i> Öğretmen
-                    </button>
-                    <button type="button" id="tab-admin-login" onclick="switchLoginRole('admin')" class="py-2.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-navy-900">
-                        <i class="fa-solid fa-user-tie"></i> Yönetici
-                    </button>
-                </div>
-
-                <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- 1. KILIK KIYAFET -->
+                <button type="button" onclick="openModule('kilik-kiyafet')" class="group bg-white hover:bg-navy-900 border-2 border-slate-200 hover:border-gold-500 rounded-3xl p-6 text-left shadow-sm hover:shadow-xl transition-all flex flex-col justify-between gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 group-hover:bg-gold-500 text-emerald-600 group-hover:text-navy-900 flex items-center justify-center text-2xl transition-colors">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kullanıcı Adı veya E-posta</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                <i class="fa-solid fa-user"></i>
-                            </span>
-                            <input type="text" id="login-username" required placeholder="Kullanıcı adınız" autocomplete="username"
-                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-transparent transition">
-                        </div>
+                        <div class="text-lg font-extrabold text-navy-900 group-hover:text-white tracking-tight">1. KILIK KIYAFET</div>
+                        <p class="text-xs text-slate-500 group-hover:text-blue-200 mt-1">Öğrenci kılık kıyafet kontrolü, raporlama ve sınıf listeleri.</p>
                     </div>
+                </button>
 
+                <!-- 2. DERS PROGRAMI -->
+                <button type="button" onclick="openModule('ders-programi')" class="group bg-white hover:bg-navy-900 border-2 border-slate-200 hover:border-gold-500 rounded-3xl p-6 text-left shadow-sm hover:shadow-xl transition-all flex flex-col justify-between gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-50 group-hover:bg-gold-500 text-navy-800 group-hover:text-navy-900 flex items-center justify-center text-2xl transition-colors">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Şifre</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                <i class="fa-solid fa-lock"></i>
-                            </span>
-                            <input type="password" id="login-password" required placeholder="••••••" autocomplete="current-password"
-                                class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-transparent transition">
-                            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
-                        </div>
+                        <div class="text-lg font-extrabold text-navy-900 group-hover:text-white tracking-tight">2. DERS PROGRAMI</div>
+                        <p class="text-xs text-slate-500 group-hover:text-blue-200 mt-1">Haftalık program, boş gün tercihi, yokluk defteri ve otomatik ders doldurma.</p>
                     </div>
+                </button>
 
-                    <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white font-bold rounded-xl shadow-lg shadow-navy-900/25 transition-all flex items-center justify-center gap-2 mt-2">
-                        <span>Sisteme Giriş Yap</span>
-                        <i class="fa-solid fa-arrow-right-to-bracket text-gold-400"></i>
-                    </button>
-                </form>
-
-                <div class="px-6 pb-6">
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center text-[11px] text-emerald-800 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-shield-halved text-emerald-600"></i>
-                        <span>Google Firebase Güvenli Sunucu Doğrulaması Aktif</span>
+                <!-- 3. NÖBET PROGRAMI -->
+                <button type="button" onclick="openComingSoon('Nöbet Programı')" class="group bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 rounded-3xl p-6 text-left shadow-sm transition-all flex flex-col justify-between gap-4 opacity-85">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-clipboard-user"></i>
                     </div>
-                </div>
+                    <div>
+                        <div class="text-lg font-extrabold text-slate-700 tracking-tight">3. NÖBET PROGRAMI</div>
+                        <p class="text-xs text-slate-400 mt-1">Nöbet çizelgesi ve kat görevlendirmeleri (Yakında eklenecek).</p>
+                    </div>
+                </button>
+
+                <!-- 4. EVRAK LİSTESİ -->
+                <button type="button" onclick="openComingSoon('Evrak Listesi')" class="group bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 rounded-3xl p-6 text-left shadow-sm transition-all flex flex-col justify-between gap-4 opacity-85">
+                    <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <div>
+                        <div class="text-lg font-extrabold text-slate-700 tracking-tight">4. EVRAK LİSTESİ</div>
+                        <p class="text-xs text-slate-400 mt-1">Okul evrak ve doküman arşivi (Yakında eklenecek).</p>
+                    </div>
+                </button>
+
+                <!-- 5. DUYURULAR -->
+                <button type="button" onclick="openComingSoon('Duyurular')" class="group bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 rounded-3xl p-6 text-left shadow-sm transition-all flex flex-col justify-between gap-4 opacity-85 sm:col-span-2 lg:col-span-1">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <div class="text-lg font-extrabold text-slate-700 tracking-tight">5. DUYURULAR</div>
+                        <p class="text-xs text-slate-400 mt-1">İdare ve öğretmen bilgilendirme panosu (Yakında eklenecek).</p>
+                    </div>
+                </button>
             </div>
-            
-            <p class="text-center text-blue-200/60 text-xs mt-5">© 2026 Kurumsal Okul Yönetim Sistemi • Tüm veriler bulutta güvenle saklanır.</p>
-        </div>
+        </main>
     </div>
 
     <!-- ========================================== -->
@@ -157,11 +174,11 @@
         <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500">
             <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gold-500 text-navy-900 flex items-center justify-center font-bold shadow">
-                        <i class="fa-solid fa-chalkboard-user text-lg"></i>
-                    </div>
+                    <button type="button" onclick="showHub()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-gold-400 flex items-center justify-center font-bold transition" title="Ana Menüye Dön">
+                        <i class="fa-solid fa-arrow-left text-lg"></i>
+                    </button>
                     <div>
-                        <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Öğretmen Paneli</div>
+                        <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Kılık Kıyafet • Öğretmen</div>
                         <div id="teacher-display-name" class="text-sm sm:text-base font-bold leading-tight">Öğretmen</div>
                     </div>
                 </div>
@@ -252,11 +269,11 @@
         <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500 no-print">
             <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-900 flex items-center justify-center font-bold shadow">
-                        <i class="fa-solid fa-user-tie text-lg"></i>
-                    </div>
+                    <button type="button" onclick="showHub()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-gold-400 flex items-center justify-center font-bold transition" title="Ana Menüye Dön">
+                        <i class="fa-solid fa-arrow-left text-lg"></i>
+                    </button>
                     <div>
-                        <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Yönetici Paneli</div>
+                        <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Kılık Kıyafet • Yönetici</div>
                         <div class="text-sm sm:text-base font-bold leading-tight">Okul İdaresi Kontrol Merkezi</div>
                     </div>
                 </div>
@@ -555,36 +572,202 @@
         </main>
     </div>
 
-    <!-- MODAL: İHLAL NEDENİ SEÇİMİ -->
-    <div id="reason-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-navy-950/60 backdrop-blur-sm p-0 sm:p-4">
-        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
-            <div class="bg-red-600 text-white p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-[11px] font-semibold text-red-100 uppercase tracking-wider">Uygunsuzluk Nedeni</div>
-                    <div id="modal-student-title" class="text-base font-bold">Öğrenci Adı</div>
+    <!-- ========================================== -->
+    <!-- 4. DERS PROGRAMI & YOKLUK DEFTERİ MODÜLÜ   -->
+    <!-- ========================================== -->
+    <div id="schedule-view" class="hidden min-h-screen flex flex-col bg-slate-100">
+        <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-lg border-b-2 border-gold-500 no-print">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="showHub()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-gold-400 flex items-center justify-center font-bold transition" title="Ana Menüye Dön">
+                        <i class="fa-solid fa-arrow-left text-lg"></i>
+                    </button>
+                    <div>
+                        <div id="sched-role-subtitle" class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Ders Programı</div>
+                        <div class="text-sm sm:text-base font-bold leading-tight">Haftalık Dağıtım & Yokluk Defteri</div>
+                    </div>
                 </div>
-                <button type="button" onclick="closeReasonModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
+                <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-red-500/20 text-white hover:text-red-200 text-xs font-semibold transition flex items-center gap-1.5 border border-white/10">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Çıkış Yap</span>
                 </button>
             </div>
-            <div class="p-4 space-y-4">
-                <div>
-                    <div class="text-xs font-bold text-slate-500 uppercase mb-2">Hızlı Neden Seçin</div>
-                    <div id="quick-reasons-container" class="flex flex-wrap gap-2"></div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Serbest Not (İsteğe Bağlı)</label>
-                    <input type="text" id="modal-custom-note" placeholder="Örn: Spor ayakkabı ve kapüşonlu giymiş..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button type="button" onclick="setStudentGreenFromModal()" class="py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl text-sm border border-emerald-200 transition">
-                        <i class="fa-solid fa-check"></i> Uygun Yap (Yeşil)
-                    </button>
-                    <button type="button" onclick="saveStudentReason()" class="py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm shadow transition">
-                        <i class="fa-solid fa-floppy-disk"></i> Kırmızı Kaydet
-                    </button>
-                </div>
+
+            <!-- Yönetici Sekmeleri -->
+            <div id="sched-admin-tabs" class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-white/10 pt-1">
+                <button type="button" onclick="switchSchedTab('grid')" id="sched-tab-btn-grid" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-table-cells"></i> Ders Dağıtım Programı
+                </button>
+                <button type="button" onclick="switchSchedTab('absence')" id="sched-tab-btn-absence" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-user-clock"></i> Yokluk Defteri & Boş Ders Doldurma
+                </button>
+                <button type="button" onclick="switchSchedTab('prefs')" id="sched-tab-btn-prefs" class="whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-sliders"></i> Boş Gün & Ders Havuzu
+                </button>
             </div>
+        </header>
+
+        <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 flex-1">
+            <!-- SEKME A: HAFTALIK DERS PROGRAMI -->
+            <section id="sched-tab-grid" class="space-y-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-end justify-between gap-3 no-print">
+                    <div id="sched-admin-controls" class="flex flex-wrap items-end gap-3 flex-1">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Görünüm</label>
+                            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                                <button type="button" id="sched-mode-teacher" onclick="setSchedViewMode('teacher')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-gold-400">Öğretmen</button>
+                                <button type="button" id="sched-mode-class" onclick="setSchedViewMode('class')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Şube / Sınıf</button>
+                            </div>
+                        </div>
+                        <div class="min-w-[200px]">
+                            <label id="sched-entity-label" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Öğretmen Seçiniz</label>
+                            <select id="sched-entity-select" onchange="renderSchedGrid()" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900"></select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-900">
+                            Toplam: <strong id="sched-total-hours">0</strong> Ders Saati
+                        </div>
+                        <button type="button" onclick="window.print()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-print text-gold-400"></i> Programı Yazdır
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center border-collapse min-w-[700px]">
+                            <thead>
+                                <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-2 border border-navy-800 w-24">Saat</th>
+                                    <th class="py-3 px-2 border border-navy-800">Pazartesi</th>
+                                    <th class="py-3 px-2 border border-navy-800">Salı</th>
+                                    <th class="py-3 px-2 border border-navy-800">Çarşamba</th>
+                                    <th class="py-3 px-2 border border-navy-800">Perşembe</th>
+                                    <th class="py-3 px-2 border border-navy-800">Cuma</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sched-grid-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME B: YOKLUK DEFTERİ & BOŞ DERS DOLDURMA (EVRAK KÜREK ÖZELLİKLERİ) -->
+            <section id="sched-tab-absence" class="hidden space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 no-print">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+                            <i class="fa-solid fa-user-xmark text-red-600"></i> Gelmeyen Öğretmeni Kaydet
+                        </h3>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tarih</label>
+                            <input type="date" id="abs-date" onchange="renderAbsencesAndFill()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Öğretmen</label>
+                            <select id="abs-teacher-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Yokluk Türü</label>
+                            <select id="abs-reason-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                                <option value="Raporlu">Raporlu</option>
+                                <option value="İzinli">İzinli (Mazeret / Yıllık)</option>
+                                <option value="Görevli İzinli">Görevli İzinli</option>
+                                <option value="Sevkli">Sevkli</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="addAbsenceRecord()" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs shadow transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Yokluk Defterine Ekle
+                        </button>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-gold-600"></i> Boş Kalan Dersler & Önerilen Öğretmenler
+                            </h3>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="autoAssignEmptyLessons()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bolt"></i> Tek Tıkla Otomatik Dağıt
+                                </button>
+                                <button type="button" onclick="window.print()" class="px-3 py-1.5 bg-navy-900 text-white rounded-xl text-xs font-bold">
+                                    <i class="fa-solid fa-print text-gold-400"></i> Yazdır
+                                </button>
+                            </div>
+                        </div>
+                        <div id="abs-today-list" class="flex flex-wrap gap-2"></div>
+                        <div id="empty-lessons-container" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME C: BOŞ GÜN TERCİHLERİ & DERS HAVUZU -->
+            <section id="sched-tab-prefs" class="hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+                            <i class="fa-solid fa-book-open text-navy-800"></i> Ders Havuzu
+                        </h3>
+                        <form onsubmit="addSchedSubject(event)" class="flex gap-2">
+                            <input type="text" id="new-sched-subject" required placeholder="Örn: Matematik, Ulaştırma, Edebiyat" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                            <button type="submit" class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-bold">Ekle</button>
+                        </form>
+                        <div id="sched-subjects-chips" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+                            <i class="fa-solid fa-calendar-check text-gold-600"></i> Öğretmen Boş Gün Tercihi
+                        </h3>
+                        <p class="text-xs text-slate-500">Seçilen öğretmen için tercih edilen boş günü işaretleyin; programda sarı yıldızla vurgulanır.</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="pref-teacher-select" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"></select>
+                            <select id="pref-day-select" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                                <option value="">Tercih Yok</option>
+                                <option value="pzt">Pazartesi</option>
+                                <option value="sal">Salı</option>
+                                <option value="car">Çarşamba</option>
+                                <option value="per">Perşembe</option>
+                                <option value="cum">Cuma</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="saveTeacherDayOff()" class="w-full py-2.5 bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold rounded-xl text-xs shadow">
+                            Boş Gün Tercihini Buluta Kaydet
+                        </button>
+                        <div id="prefs-summary-list" class="space-y-1 text-xs text-slate-600 pt-2"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: DERS ATAMA (YÖNETİCİ) -->
+    <div id="sched-lesson-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+            <div class="bg-navy-900 text-white p-4 flex items-center justify-between border-b-2 border-gold-500">
+                <div>
+                    <div class="text-[11px] font-bold text-gold-400 uppercase">Ders Atama / Düzenleme</div>
+                    <div id="sched-modal-title" class="text-sm font-bold">-</div>
+                </div>
+                <button type="button" onclick="closeSchedModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveSchedLesson(event)" class="p-5 space-y-3">
+                <div>
+                    <label id="sched-modal-partner-label" class="block text-xs font-bold text-slate-600 uppercase mb-1">Sınıf</label>
+                    <select id="sched-modal-partner" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ders Adı</label>
+                    <select id="sched-modal-subject" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></select>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" id="sched-modal-del-btn" onclick="deleteSchedLesson()" class="hidden px-3 py-2.5 bg-red-50 text-red-700 rounded-xl text-xs font-bold border border-red-200"><i class="fa-solid fa-trash"></i></button>
+                    <button type="button" onclick="closeSchedModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">İptal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-navy-900 text-white rounded-xl text-xs font-bold shadow">Kaydet</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -700,26 +883,26 @@
             activeClass: '',
             currentCheckMap: {},
             editingStudentNo: null,
-            pendingImport: null
+            pendingImport: null,
+            // Ders Programı & Yokluk Defteri Verileri
+            schedLessons: [],
+            schedSubjects: ['Matematik', 'Türk Dili ve Edebiyatı', 'Ulaştırma Hizmetleri', 'İngilizce', 'Fizik', 'Tarih', 'Beden Eğitimi'],
+            schedDayOff: {},
+            schedAbsences: [],
+            schedSubstitutions: {},
+            schedMode: 'teacher',
+            schedActiveEntity: '',
+            schedModalCtx: null
         };
 
-        window.onload = function() {
-            renderQuickReasonButtons();
-            initTodayDates();
-
-            // Firebase Oturum Dinleyicisi
-            auth.onAuthStateChanged(async (user) => {
-                if (user) {
-                    const email = (user.email || '').toLowerCase();
-                    const username = email.split('@')[0];
-                    // Güvenlik: Yönetici yetkisi sadece doğrulanmış yönetici e-postasına verilir
-                    const isAdmin = email === 'tcilker@okul.local';
-
-                    appState.currentUser = {
-                        uid: user.uid,
-                        email: user.email,
-                        username: username,
-                        role: isAdmin ? 'admin' : 'teacher',
+        const SCHED_DAYS = [
+            { id: 'pzt', label: 'Pazartesi' },
+            { id: 'sal', label: 'Salı' },
+            { id: 'car', label: 'Çarşamba' },
+            { id: 'per', label: 'Perşembe' },
+            { id: 'cum', label: 'Cuma' }
+        ];
+        const SCHED_HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
                         name: isAdmin ? 'Okul Müdürü' : username.toUpperCase()
                     };
                     await loadCloudData();
@@ -862,19 +1045,377 @@
         }
 
         function routeByUserRole() {
-            document.getElementById('login-view').classList.add('hidden');
-            document.getElementById('teacher-view').classList.add('hidden');
-            document.getElementById('admin-view').classList.add('hidden');
+            showHub();
+        }
 
-            if (appState.currentUser.role === 'admin') {
-                document.getElementById('admin-view').classList.remove('hidden');
-                switchAdminTab('reports');
-                populateAdminClassFilter();
-            } else {
-                document.getElementById('teacher-view').classList.remove('hidden');
-                document.getElementById('teacher-display-name').textContent = appState.currentUser.name;
-                initTeacherClassSelectors();
+        function hideAllViews() {
+            ['login-view', 'hub-view', 'teacher-view', 'admin-view', 'schedule-view'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function showHub() {
+            hideAllViews();
+            document.getElementById('hub-view').classList.remove('hidden');
+            document.getElementById('hub-role-badge').textContent = appState.currentUser.role === 'admin' ? 'Yönetici Portalı' : 'Öğretmen Portalı';
+            document.getElementById('hub-user-name').textContent = appState.currentUser.name;
+        }
+
+        function openComingSoon(name) {
+            showToast(`${name} modülü yakında aktif edilecektir.`, 'info');
+        }
+
+        function openModule(mod) {
+            hideAllViews();
+            if (mod === 'kilik-kiyafet') {
+                if (appState.currentUser.role === 'admin') {
+                    document.getElementById('admin-view').classList.remove('hidden');
+                    switchAdminTab('reports');
+                    populateAdminClassFilter();
+                } else {
+                    document.getElementById('teacher-view').classList.remove('hidden');
+                    document.getElementById('teacher-display-name').textContent = appState.currentUser.name;
+                    initTeacherClassSelectors();
+                }
+            } else if (mod === 'ders-programi') {
+                document.getElementById('schedule-view').classList.remove('hidden');
+                initScheduleModule();
             }
+        }
+
+        // --- DERS PROGRAMI & YOKLUK DEFTERİ FONKSİYONLARI ---
+        async function loadScheduleData() {
+            try {
+                const doc = await APP_DATA_ROOT.collection('meta').doc('schedule_data').get();
+                if (doc.exists) {
+                    const d = doc.data();
+                    appState.schedLessons = d.lessons || [];
+                    appState.schedSubjects = d.subjects || appState.schedSubjects;
+                    appState.schedDayOff = d.dayOff || {};
+                    appState.schedAbsences = d.absences || [];
+                    appState.schedSubstitutions = d.substitutions || {};
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function saveScheduleData() {
+            if (appState.currentUser?.role !== 'admin') return;
+            await APP_DATA_ROOT.collection('meta').doc('schedule_data').set({
+                lessons: appState.schedLessons,
+                subjects: appState.schedSubjects,
+                dayOff: appState.schedDayOff,
+                absences: appState.schedAbsences,
+                substitutions: appState.schedSubstitutions
+            });
+        }
+
+        async function initScheduleModule() {
+            await loadScheduleData();
+            const isAdmin = appState.currentUser.role === 'admin';
+            document.getElementById('sched-role-subtitle').textContent = isAdmin ? 'Ders Programı • Yönetici' : 'Ders Programı • Salt Okunur';
+            document.getElementById('sched-admin-tabs').classList.toggle('hidden', !isAdmin);
+            document.getElementById('sched-admin-controls').classList.toggle('hidden', !isAdmin);
+            document.getElementById('abs-date').value = getTodayISO();
+
+            if (!isAdmin) {
+                appState.schedMode = 'teacher';
+                appState.schedActiveEntity = appState.currentUser.username;
+                switchSchedTab('grid');
+            } else {
+                populateSchedEntitySelect();
+                switchSchedTab('grid');
+            }
+        }
+
+        function switchSchedTab(tab) {
+            ['grid', 'absence', 'prefs'].forEach(t => {
+                document.getElementById(`sched-tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`sched-tab-btn-${t}`);
+                if (btn) btn.className = 'whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 transition';
+            });
+            document.getElementById(`sched-tab-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`sched-tab-btn-${tab}`);
+            if (activeBtn) activeBtn.className = 'whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-gold-400 text-gold-400 bg-white/5 flex items-center gap-2 transition';
+
+            if (tab === 'grid') renderSchedGrid();
+            else if (tab === 'absence') { populateAbsenceTeachers(); renderAbsencesAndFill(); }
+            else if (tab === 'prefs') renderSchedPrefs();
+        }
+
+        function setSchedViewMode(mode) {
+            appState.schedMode = mode;
+            document.getElementById('sched-mode-teacher').className = mode === 'teacher' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-gold-400' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('sched-mode-class').className = mode === 'class' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-gold-400' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('sched-entity-label').textContent = mode === 'teacher' ? 'Öğretmen Seçiniz' : 'Sınıf / Şube Seçiniz';
+            populateSchedEntitySelect();
+            renderSchedGrid();
+        }
+
+        function populateSchedEntitySelect() {
+            const sel = document.getElementById('sched-entity-select');
+            sel.innerHTML = '';
+            if (appState.schedMode === 'teacher') {
+                appState.teachers.forEach(t => {
+                    const o = document.createElement('option');
+                    o.value = t.username; o.textContent = `${t.name} (${t.branch})`;
+                    sel.appendChild(o);
+                });
+                if (!appState.schedActiveEntity || !appState.teachers.some(t => t.username === appState.schedActiveEntity)) {
+                    appState.schedActiveEntity = appState.teachers[0]?.username || '';
+                }
+            } else {
+                Object.keys(appState.classes).sort().forEach(c => {
+                    const o = document.createElement('option');
+                    o.value = c; o.textContent = c;
+                    sel.appendChild(o);
+                });
+                if (!appState.schedActiveEntity || !appState.classes[appState.schedActiveEntity]) {
+                    appState.schedActiveEntity = Object.keys(appState.classes).sort()[0] || '';
+                }
+            }
+            sel.value = appState.schedActiveEntity;
+        }
+
+        function renderSchedGrid() {
+            const isAdmin = appState.currentUser.role === 'admin';
+            if (isAdmin) appState.schedActiveEntity = document.getElementById('sched-entity-select').value;
+            const tbody = document.getElementById('sched-grid-tbody');
+            tbody.innerHTML = '';
+            let total = 0;
+
+            SCHED_HOURS.forEach(h => {
+                const tr = document.createElement('tr');
+                let row = `<td class="py-3 px-2 font-extrabold text-navy-900 bg-slate-100 border border-slate-200">${h}. Ders</td>`;
+                SCHED_DAYS.forEach(d => {
+                    const isDayOff = appState.schedMode === 'teacher' && appState.schedDayOff[appState.schedActiveEntity] === d.id;
+                    const lesson = appState.schedMode === 'teacher'
+                        ? appState.schedLessons.find(l => l.teacher === appState.schedActiveEntity && l.day === d.id && l.hour === h)
+                        : appState.schedLessons.find(l => l.className === appState.schedActiveEntity && l.day === d.id && l.hour === h);
+
+                    if (lesson) {
+                        total++;
+                        const label = appState.schedMode === 'teacher' ? lesson.className : (appState.teachers.find(t => t.username === lesson.teacher)?.name || lesson.teacher);
+                        row += `<td ${isAdmin ? `onclick="openSchedModal('${d.id}', ${h}, '${lesson.id}')"` : ''} class="p-2 border border-slate-200 bg-amber-50/70 ${isAdmin ? 'cursor-pointer hover:bg-amber-100' : ''}">
+                            <div class="rounded-xl bg-white border border-gold-400 shadow-sm p-1.5">
+                                <div class="font-extrabold text-navy-900 text-xs">${label}</div>
+                                <div class="text-[10px] font-semibold text-slate-600 truncate">${lesson.subject}</div>
+                            </div>
+                        </td>`;
+                    } else {
+                        row += `<td ${isAdmin ? `onclick="openSchedModal('${d.id}', ${h}, '')"` : ''} class="p-2 border border-slate-200 ${isDayOff ? 'bg-amber-50 text-amber-500' : 'bg-white text-slate-300'} ${isAdmin ? 'cursor-pointer hover:bg-slate-50' : ''} font-bold">${isDayOff ? '★ Boş Gün' : (isAdmin ? '+' : '-')}</td>`;
+                    }
+                });
+                tr.innerHTML = row;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('sched-total-hours').textContent = total;
+        }
+
+        function openSchedModal(day, hour, id) {
+            if (appState.currentUser.role !== 'admin') return;
+            appState.schedModalCtx = { day, hour, id: id || null };
+            const existing = id ? appState.schedLessons.find(l => l.id === id) : null;
+            document.getElementById('sched-modal-title').textContent = `${SCHED_DAYS.find(x => x.id === day).label} • ${hour}. Ders`;
+
+            const pSel = document.getElementById('sched-modal-partner');
+            pSel.innerHTML = '';
+            if (appState.schedMode === 'teacher') {
+                document.getElementById('sched-modal-partner-label').textContent = 'Sınıf Seçiniz';
+                Object.keys(appState.classes).sort().forEach(c => pSel.innerHTML += `<option value="${c}">${c}</option>`);
+                if (existing) pSel.value = existing.className;
+            } else {
+                document.getElementById('sched-modal-partner-label').textContent = 'Öğretmen Seçiniz';
+                appState.teachers.forEach(t => pSel.innerHTML += `<option value="${t.username}">${t.name}</option>`);
+                if (existing) pSel.value = existing.teacher;
+            }
+            const sSel = document.getElementById('sched-modal-subject');
+            sSel.innerHTML = appState.schedSubjects.map(s => `<option value="${s}">${s}</option>`).join('');
+            if (existing) sSel.value = existing.subject;
+
+            document.getElementById('sched-modal-del-btn').classList.toggle('hidden', !existing);
+            document.getElementById('sched-lesson-modal').classList.remove('hidden');
+        }
+
+        function closeSchedModal() {
+            document.getElementById('sched-lesson-modal').classList.add('hidden');
+        }
+
+        async function saveSchedLesson(e) {
+            e.preventDefault();
+            const { day, hour, id } = appState.schedModalCtx;
+            const partner = document.getElementById('sched-modal-partner').value;
+            const subject = document.getElementById('sched-modal-subject').value;
+            const teacher = appState.schedMode === 'teacher' ? appState.schedActiveEntity : partner;
+            const className = appState.schedMode === 'teacher' ? partner : appState.schedActiveEntity;
+
+            // Çakışma kontrolü
+            const tConflict = appState.schedLessons.find(l => l.id !== id && l.day === day && l.hour === hour && l.teacher === teacher);
+            if (tConflict) { showToast(`Çakışma! Öğretmen bu saatte ${tConflict.className} sınıfında derste.`, 'error'); return; }
+            const cConflict = appState.schedLessons.find(l => l.id !== id && l.day === day && l.hour === hour && l.className === className);
+            if (cConflict) { showToast(`Çakışma! ${className} sınıfında bu saatte başka ders var.`, 'error'); return; }
+
+            if (id) {
+                const idx = appState.schedLessons.findIndex(l => l.id === id);
+                if (idx !== -1) appState.schedLessons[idx] = { id, teacher, className, subject, day, hour };
+            } else {
+                appState.schedLessons.push({ id: 'sl_' + Date.now(), teacher, className, subject, day, hour });
+            }
+            await saveScheduleData();
+            closeSchedModal();
+            renderSchedGrid();
+            showToast('Ders programa kaydedildi.', 'success');
+        }
+
+        async function deleteSchedLesson() {
+            appState.schedLessons = appState.schedLessons.filter(l => l.id !== appState.schedModalCtx.id);
+            await saveScheduleData();
+            closeSchedModal();
+            renderSchedGrid();
+            showToast('Ders kaldırıldı.', 'info');
+        }
+
+        // --- YOKLUK DEFTERİ & OTOMATİK DOLDURMA ---
+        function populateAbsenceTeachers() {
+            const sel = document.getElementById('abs-teacher-select');
+            sel.innerHTML = appState.teachers.map(t => `<option value="${t.username}">${t.name} (${t.branch})</option>`).join('');
+        }
+
+        function getDayIdFromDate(dateStr) {
+            const d = new Date(dateStr + 'T12:00:00').getDay();
+            return { 1: 'pzt', 2: 'sal', 3: 'car', 4: 'per', 5: 'cum' }[d] || 'pzt';
+        }
+
+        async function addAbsenceRecord() {
+            const date = document.getElementById('abs-date').value;
+            const teacher = document.getElementById('abs-teacher-select').value;
+            const reason = document.getElementById('abs-reason-select').value;
+            if (!date || !teacher) return;
+            if (appState.schedAbsences.some(a => a.date === date && a.teacher === teacher)) {
+                showToast('Bu öğretmen bu tarihte zaten yokluk defterinde.', 'error'); return;
+            }
+            appState.schedAbsences.push({ id: 'abs_' + Date.now(), date, teacher, reason });
+            await saveScheduleData();
+            renderAbsencesAndFill();
+            showToast('Yokluk defterine eklendi, boş dersler hesaplandı.', 'success');
+        }
+
+        async function removeAbsenceRecord(id) {
+            appState.schedAbsences = appState.schedAbsences.filter(a => a.id !== id);
+            await saveScheduleData();
+            renderAbsencesAndFill();
+        }
+
+        function getSuggestedSubstitutes(dayId, hour, className, absentTeachers) {
+            return appState.teachers.filter(t => {
+                if (absentTeachers.includes(t.username)) return false;
+                return !appState.schedLessons.some(l => l.day === dayId && l.hour === hour && l.teacher === t.username);
+            }).map(t => {
+                const teachesClass = appState.schedLessons.some(l => l.teacher === t.username && l.className === className);
+                return { ...t, reasonLabel: teachesClass ? 'Bu şubeye giriyor • Saati boş' : 'Saati boş öğretmen' };
+            }).sort((a, b) => (b.reasonLabel.includes('şube') ? 1 : 0) - (a.reasonLabel.includes('şube') ? 1 : 0));
+        }
+
+        function renderAbsencesAndFill() {
+            const date = document.getElementById('abs-date').value || getTodayISO();
+            const dayId = getDayIdFromDate(date);
+            const todayAbs = appState.schedAbsences.filter(a => a.date === date);
+            const absUsers = todayAbs.map(a => a.teacher);
+
+            const listEl = document.getElementById('abs-today-list');
+            listEl.innerHTML = todayAbs.length === 0
+                ? '<span class="text-xs text-slate-400">Bu tarihte gelmeyen öğretmen kaydı yok.</span>'
+                : todayAbs.map(a => {
+                    const tName = appState.teachers.find(t => t.username === a.teacher)?.name || a.teacher;
+                    return `<span class="inline-flex items-center gap-2 bg-red-50 border border-red-200 text-red-800 px-3 py-1 rounded-xl text-xs font-bold">${tName} (${a.reason}) <button onclick="removeAbsenceRecord('${a.id}')" class="hover:text-red-600"><i class="fa-solid fa-xmark"></i></button></span>`;
+                }).join('');
+
+            const container = document.getElementById('empty-lessons-container');
+            const emptyLessons = appState.schedLessons.filter(l => l.day === dayId && absUsers.includes(l.teacher)).sort((a, b) => a.hour - b.hour);
+
+            if (emptyLessons.length === 0) {
+                container.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">Bugün boş kalan ders bulunmuyor.</div>';
+                return;
+            }
+
+            container.innerHTML = emptyLessons.map(l => {
+                const key = `${date}_${l.id}`;
+                const assigned = appState.schedSubstitutions[key] || '';
+                const absName = appState.teachers.find(t => t.username === l.teacher)?.name || l.teacher;
+                const suggested = getSuggestedSubstitutes(dayId, l.hour, l.className, absUsers);
+                const opts = suggested.map(s => `<option value="${s.username}" ${assigned === s.username ? 'selected' : ''}>${s.name} (${s.reasonLabel})</option>`).join('');
+                return `<div class="border border-slate-200 rounded-2xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="bg-navy-900 text-gold-400 text-[10px] font-bold px-2 py-0.5 rounded-lg mr-1">${l.hour}. Ders</span>
+                        <strong class="text-xs text-navy-900">${l.className} • ${l.subject}</strong>
+                        <div class="text-[11px] text-red-600 font-semibold mt-0.5">${absName} yerine</div>
+                    </div>
+                    <select onchange="assignSubstitute('${key}', this.value)" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-navy-900">
+                        <option value="">-- Öğretmen Seç --</option>
+                        ${opts}
+                    </select>
+                </div>`;
+            }).join('');
+        }
+
+        async function assignSubstitute(key, teacherUser) {
+            appState.schedSubstitutions[key] = teacherUser;
+            await saveScheduleData();
+            showToast('Görevlendirme güncellendi.', 'success');
+        }
+
+        async function autoAssignEmptyLessons() {
+            const date = document.getElementById('abs-date').value || getTodayISO();
+            const dayId = getDayIdFromDate(date);
+            const absUsers = appState.schedAbsences.filter(a => a.date === date).map(a => a.teacher);
+            const emptyLessons = appState.schedLessons.filter(l => l.day === dayId && absUsers.includes(l.teacher));
+            let count = 0;
+            emptyLessons.forEach(l => {
+                const key = `${date}_${l.id}`;
+                if (!appState.schedSubstitutions[key]) {
+                    const sug = getSuggestedSubstitutes(dayId, l.hour, l.className, absUsers);
+                    if (sug.length > 0) { appState.schedSubstitutions[key] = sug[0].username; count++; }
+                }
+            });
+            await saveScheduleData();
+            renderAbsencesAndFill();
+            showToast(`${count} boş ders otomatik dolduruldu!`, 'success');
+        }
+
+        // --- BOŞ GÜN TERCİHLERİ & DERS HAVUZU ---
+        function renderSchedPrefs() {
+            document.getElementById('sched-subjects-chips').innerHTML = appState.schedSubjects.map(s =>
+                `<span class="bg-blue-50 text-navy-900 border border-blue-200 px-3 py-1 rounded-xl text-xs font-bold">${s}</span>`
+            ).join('');
+            document.getElementById('pref-teacher-select').innerHTML = appState.teachers.map(t => `<option value="${t.username}">${t.name}</option>`).join('');
+            document.getElementById('prefs-summary-list').innerHTML = Object.entries(appState.schedDayOff).map(([u, d]) => {
+                const name = appState.teachers.find(t => t.username === u)?.name || u;
+                const dLabel = SCHED_DAYS.find(x => x.id === d)?.label || d;
+                return `<div>★ <strong>${name}:</strong> ${dLabel}</div>`;
+            }).join('') || '<div>Henüz boş gün tercihi kaydedilmedi.</div>';
+        }
+
+        async function addSchedSubject(e) {
+            e.preventDefault();
+            const val = document.getElementById('new-sched-subject').value.trim();
+            if (val && !appState.schedSubjects.includes(val)) {
+                appState.schedSubjects.push(val);
+                await saveScheduleData();
+                document.getElementById('new-sched-subject').value = '';
+                renderSchedPrefs();
+                showToast('Ders havuza eklendi.', 'success');
+            }
+        }
+
+        async function saveTeacherDayOff() {
+            const u = document.getElementById('pref-teacher-select').value;
+            const d = document.getElementById('pref-day-select').value;
+            if (!u) return;
+            if (d) appState.schedDayOff[u] = d; else delete appState.schedDayOff[u];
+            await saveScheduleData();
+            renderSchedPrefs();
+            showToast('Boş gün tercihi kaydedildi.', 'success');
+        }
         }
 
         async function logout() {
