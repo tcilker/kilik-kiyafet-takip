@@ -697,6 +697,10 @@
                         <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-900">
                             Toplam: <strong id="sched-total-hours">0</strong> Ders Saati
                         </div>
+                        <label id="sched-import-pdf-label" class="cursor-pointer px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-file-pdf"></i> PDF / Excel Program Aktar
+                            <input type="file" id="sched-import-file" accept=".pdf,.xlsx,.xls,.csv" onchange="handleScheduleFileImport(event)" class="hidden">
+                        </label>
                         <button type="button" onclick="window.print()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
                             <i class="fa-solid fa-print text-gold-400"></i> Programı Yazdır
                         </button>
@@ -773,18 +777,44 @@
 
             <!-- SEKME C: BOŞ GÜN TERCİHLERİ & DERS HAVUZU -->
             <section id="sched-tab-prefs" class="hidden space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- 1. ÖĞRETMEN TANIMLAMA & TOPLU PDF AKTARMA -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                            <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-chalkboard-user text-emerald-600"></i> Öğretmen Tanımlama
+                            </h3>
+                            <label class="cursor-pointer px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-file-pdf"></i> PDF'ten Aktar
+                                <input type="file" accept=".pdf,.xlsx,.xls,.csv" onchange="handleTeacherListFileImport(event)" class="hidden">
+                            </label>
+                        </div>
+                        <form onsubmit="addTeacherFromScheduleTab(event)" class="space-y-2">
+                            <input type="text" id="sched-new-t-name" required placeholder="Ad Soyad (Örn: Mehmet Kaya)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="sched-new-t-branch" required placeholder="Branş (Örn: Tarih)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                                <input type="text" id="sched-new-t-user" required placeholder="Kullanıcı adı" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
+                            </div>
+                            <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition">
+                                <i class="fa-solid fa-user-plus mr-1"></i> Öğretmen Ekle
+                            </button>
+                        </form>
+                        <div id="sched-teachers-list-mini" class="max-h-40 overflow-y-auto space-y-1 pt-2 border-t border-slate-100 text-xs"></div>
+                    </div>
+
+                    <!-- 2. DERS HAVUZU -->
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
                         <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-2">
-                            <i class="fa-solid fa-book-open text-navy-800"></i> Ders Havuzu
+                            <i class="fa-solid fa-book-open text-navy-800"></i> Ders Havuzu Tanımlama
                         </h3>
                         <form onsubmit="addSchedSubject(event)" class="flex gap-2">
                             <input type="text" id="new-sched-subject" required placeholder="Örn: Matematik, Ulaştırma, Edebiyat" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
                             <button type="submit" class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-bold">Ekle</button>
                         </form>
-                        <div id="sched-subjects-chips" class="flex flex-wrap gap-2"></div>
+                        <div id="sched-subjects-chips" class="flex flex-wrap gap-2 max-h-52 overflow-y-auto pt-1"></div>
                     </div>
 
+                    <!-- 3. ÖĞRETMEN BOŞ GÜN TERCİHİ -->
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
                         <h3 class="text-sm font-extrabold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-2">
                             <i class="fa-solid fa-calendar-check text-gold-600"></i> Öğretmen Boş Gün Tercihi
@@ -1469,14 +1499,189 @@
         // --- BOŞ GÜN TERCİHLERİ & DERS HAVUZU ---
         function renderSchedPrefs() {
             document.getElementById('sched-subjects-chips').innerHTML = appState.schedSubjects.map(s =>
-                `<span class="bg-blue-50 text-navy-900 border border-blue-200 px-3 py-1 rounded-xl text-xs font-bold">${s}</span>`
+                `<span class="inline-flex items-center gap-1.5 bg-blue-50 text-navy-900 border border-blue-200 px-3 py-1 rounded-xl text-xs font-bold">${s} <button type="button" onclick="removeSchedSubject('${s.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-xmark"></i></button></span>`
             ).join('');
+            document.getElementById('sched-teachers-list-mini').innerHTML = appState.teachers.map(t =>
+                `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                    <div class="truncate"><strong class="text-navy-900">${t.name}</strong> <span class="text-slate-500">(${t.branch})</span></div>
+                    <button type="button" onclick="deleteTeacherAndRefreshSched('${t.id}')" class="text-slate-400 hover:text-red-600 ml-2"><i class="fa-solid fa-trash-can"></i></button>
+                </div>`
+            ).join('') || '<div class="text-slate-400 text-center py-2">Henüz öğretmen eklenmedi.</div>';
             document.getElementById('pref-teacher-select').innerHTML = appState.teachers.map(t => `<option value="${t.username}">${t.name}</option>`).join('');
             document.getElementById('prefs-summary-list').innerHTML = Object.entries(appState.schedDayOff).map(([u, d]) => {
                 const name = appState.teachers.find(t => t.username === u)?.name || u;
                 const dLabel = SCHED_DAYS.find(x => x.id === d)?.label || d;
                 return `<div>★ <strong>${name}:</strong> ${dLabel}</div>`;
             }).join('') || '<div>Henüz boş gün tercihi kaydedilmedi.</div>';
+        }
+
+        async function addTeacherFromScheduleTab(e) {
+            e.preventDefault();
+            const name = document.getElementById('sched-new-t-name').value.trim();
+            const branch = document.getElementById('sched-new-t-branch').value.trim();
+            const username = document.getElementById('sched-new-t-user').value.trim().toLowerCase();
+            if (!name || !username) return;
+            if (appState.teachers.some(t => (t.username || '').toLowerCase() === username)) {
+                showToast('Bu kullanıcı adı zaten kayıtlı.', 'error');
+                return;
+            }
+            const ref = await APP_DATA_ROOT.collection('teachers').add({ name, branch, username });
+            appState.teachers.push({ id: ref.id, name, branch, username });
+            document.getElementById('sched-new-t-name').value = '';
+            document.getElementById('sched-new-t-branch').value = '';
+            document.getElementById('sched-new-t-user').value = '';
+            renderSchedPrefs();
+            populateSchedEntitySelect();
+            showToast(`${name} öğretmen listesine eklendi.`, 'success');
+        }
+
+        async function deleteTeacherAndRefreshSched(id) {
+            await APP_DATA_ROOT.collection('teachers').doc(id).delete();
+            appState.teachers = appState.teachers.filter(t => t.id !== id);
+            renderSchedPrefs();
+            populateSchedEntitySelect();
+            showToast('Öğretmen silindi.', 'info');
+        }
+
+        async function removeSchedSubject(subject) {
+            appState.schedSubjects = appState.schedSubjects.filter(s => s !== subject);
+            await saveScheduleData();
+            renderSchedPrefs();
+            showToast('Ders havuzdan çıkarıldı.', 'info');
+        }
+
+        // --- PDF / EXCEL'DEN TOPLU ÖĞRETMEN AKTARMA ---
+        async function extractTextLinesFromPDF(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const lines = [];
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const content = await page.getTextContent();
+                const itemsByY = {};
+                content.items.forEach(item => {
+                    const y = Math.round(item.transform[5] / 5) * 5;
+                    if (!itemsByY[y]) itemsByY[y] = [];
+                    itemsByY[y].push({ x: item.transform[4], str: item.str.trim() });
+                });
+                Object.keys(itemsByY).sort((a, b) => Number(b) - Number(a)).forEach(y => {
+                    const line = itemsByY[y].sort((a, b) => a.x - b.x).map(i => i.str).filter(Boolean).join(' ').trim();
+                    if (line) lines.push(line);
+                });
+            }
+            return lines;
+        }
+
+        function slugifyUsernameTR(name) {
+            return String(name || '')
+                .toLocaleLowerCase('tr-TR')
+                .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+                .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+                .replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+        }
+
+        async function handleTeacherListFileImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                let rawRows = [];
+                if (file.name.toLowerCase().endsWith('.pdf')) {
+                    const lines = await extractTextLinesFromPDF(file);
+                    lines.forEach(line => {
+                        if (/^(s\.?no|sıra|okul|öğretmen\s+listesi|tarih|müdür)/i.test(line)) return;
+                        const clean = line.replace(/^\d+[\.\)\-\s]+/, '').trim();
+                        const parts = clean.split(/[\t;|,\-]{1,}|\s{2,}/).map(p => p.trim()).filter(Boolean);
+                        if (parts.length >= 1 && parts[0].length >= 4 && !/^\d+$/.test(parts[0])) {
+                            rawRows.push({ name: parts[0], branch: parts[1] || 'Genel' });
+                        }
+                    });
+                } else {
+                    const buf = await file.arrayBuffer();
+                    const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+                    rows.forEach(r => {
+                        const vals = r.map(c => String(c || '').trim()).filter(Boolean);
+                        if (vals.length >= 1 && !/^(ad|sıra|s\.no|tc)/i.test(vals[0])) {
+                            const name = /^\d+$/.test(vals[0]) ? vals[1] : vals[0];
+                            const branch = /^\d+$/.test(vals[0]) ? (vals[2] || 'Genel') : (vals[1] || 'Genel');
+                            if (name && name.length >= 4) rawRows.push({ name, branch });
+                        }
+                    });
+                }
+
+                let addedCount = 0;
+                for (const item of rawRows) {
+                    const username = slugifyUsernameTR(item.name);
+                    if (!username || appState.teachers.some(t => (t.username || '').toLowerCase() === username)) continue;
+                    const ref = await APP_DATA_ROOT.collection('teachers').add({
+                        name: item.name.toLocaleUpperCase('tr-TR'),
+                        branch: item.branch,
+                        username
+                    });
+                    appState.teachers.push({ id: ref.id, name: item.name.toLocaleUpperCase('tr-TR'), branch: item.branch, username });
+                    addedCount++;
+                }
+                renderSchedPrefs();
+                populateSchedEntitySelect();
+                showToast(addedCount > 0 ? `${addedCount} öğretmen dosyadan başarıyla aktarıldı!` : 'Dosyada yeni eklenecek öğretmen bulunamadı.', addedCount > 0 ? 'success' : 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Öğretmen listesi dosyası okunamadı.', 'error');
+            }
+            event.target.value = '';
+        }
+
+        // --- PDF / EXCEL'DEN DERS PROGRAMI AKTARMA ---
+        async function handleScheduleFileImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                let lines = [];
+                if (file.name.toLowerCase().endsWith('.pdf')) {
+                    lines = await extractTextLinesFromPDF(file);
+                } else {
+                    const buf = await file.arrayBuffer();
+                    const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+                    lines = rows.map(r => r.map(c => String(c || '').trim()).filter(Boolean).join(' ')).filter(Boolean);
+                }
+
+                const dayMap = { 'pazartesi': 'pzt', 'salı': 'sal', 'sali': 'sal', 'çarşamba': 'car', 'carsamba': 'car', 'perşembe': 'per', 'persembe': 'per', 'cuma': 'cum' };
+                let currentDay = 'pzt';
+                let imported = 0;
+
+                for (const line of lines) {
+                    const norm = normalizeTR(line);
+                    for (const [k, v] of Object.entries(dayMap)) {
+                        if (norm.includes(k)) currentDay = v;
+                    }
+                    const hourMatch = line.match(/\b([1-9]|10)\s*\.?\s*(?:ders|saat)?\b/i);
+                    const classMatch = line.match(/\b(\d{1,2}\s*\/\s*[A-ZÇĞİÖŞÜ])\b/i);
+                    if (hourMatch && classMatch) {
+                        const hour = parseInt(hourMatch[1], 10);
+                        const className = classMatch[1].replace(/\s+/g, '').toUpperCase();
+                        const matchedTeacher = appState.teachers.find(t => norm.includes(normalizeTR(t.name)) || norm.includes(normalizeTR(t.username)));
+                        const matchedSubject = appState.schedSubjects.find(s => norm.includes(normalizeTR(s))) || 'Genel Ders';
+                        const teacher = matchedTeacher ? matchedTeacher.username : (appState.schedActiveEntity || appState.teachers[0]?.username || '');
+                        if (teacher && !appState.schedLessons.some(l => l.day === currentDay && l.hour === hour && (l.teacher === teacher || l.className === className))) {
+                            appState.schedLessons.push({ id: 'sl_' + Date.now() + '_' + imported, teacher, className, subject: matchedSubject, day: currentDay, hour });
+                            imported++;
+                        }
+                    }
+                }
+
+                if (imported > 0) {
+                    await saveScheduleData();
+                    renderSchedGrid();
+                    showToast(`${imported} ders kaydı dosyadan programa aktarıldı!`, 'success');
+                } else {
+                    showToast('Dosyadan eşleşen ders satırı okunamadı. Gün, Saat ve Sınıf (örn: 10/G) içerdiğinden emin olun.', 'info');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Ders programı dosyası okunamadı.', 'error');
+            }
+            event.target.value = '';
         }
 
         async function addSchedSubject(e) {
