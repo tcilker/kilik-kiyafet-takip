@@ -13,6 +13,10 @@
     <!-- PDF.js & SheetJS (e-Okul PDF / Excel sınıf listesi içe aktarma için) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Firebase Compat SDK (Authentication + Cloud Firestore gerçek zamanlı senkronizasyon için) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script>
         tailwind.config = {
@@ -103,6 +107,9 @@
                 <div id="login-mode-badge" class="hidden bg-amber-50 border-b border-amber-200 px-6 py-2.5 text-center text-xs font-bold text-amber-900">
                     <i class="fa-solid fa-shield-halved text-gold-600 mr-1"></i> İlk Kurulum: Kendi kullanıcı adı ve şifrenizi oluşturun
                 </div>
+                <div id="login-firebase-badge" class="hidden bg-emerald-50 border-b border-emerald-200 px-6 py-2.5 text-center text-xs font-bold text-emerald-800">
+                    <i class="fa-solid fa-cloud text-emerald-600 mr-1"></i> Bulut Senkronizasyon Aktif (Firebase)
+                </div>
                 <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kullanıcı Adı</label>
@@ -161,7 +168,12 @@
                         <i class="fa-solid fa-book-open-reader text-lg"></i>
                     </div>
                     <div>
-                        <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight">Kişisel Panel</div>
+                        <div class="text-[11px] text-gold-400 font-semibold uppercase tracking-wider leading-tight flex items-center gap-1.5">
+                            <span>Kişisel Panel</span>
+                            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white/10 text-[9px] font-bold text-slate-200 normal-case tracking-normal">
+                                <i class="fa-solid fa-hard-drive"></i> Yerel Mod
+                            </span>
+                        </div>
                         <div id="header-user-name" class="text-sm sm:text-base font-bold leading-tight">Öğretmen</div>
                     </div>
                 </div>
@@ -199,6 +211,22 @@
         </header>
 
         <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 flex-1">
+
+            <!-- Yerel Veriyi Buluta Aktarma Bildirimi -->
+            <div id="cloud-migration-banner" class="hidden mb-4 bg-amber-50 border-2 border-gold-400 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm no-print">
+                <div class="text-xs text-amber-950">
+                    <div class="font-extrabold flex items-center gap-1.5 text-sm">
+                        <i class="fa-solid fa-cloud-arrow-up text-gold-600"></i> Bu cihazda kayıtlı yerel verileriniz bulundu!
+                    </div>
+                    <p class="mt-0.5 text-amber-900">Bilgisayarınızdaki sınıf, öğrenci ve artı/eksi kayıtlarını tek tıkla bulut hesabınıza (telefondan da erişmek için) aktarabilirsiniz.</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="dismissMigrationBanner()" class="px-3 py-2 bg-white border border-amber-300 text-amber-900 rounded-xl text-xs font-bold hover:bg-amber-100">Daha Sonra</button>
+                    <button type="button" onclick="migrateLocalToCloud()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-gold-400 rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-upload"></i> Buluta Aktar
+                    </button>
+                </div>
+            </div>
 
             <!-- ==================== SEKME 1: DERSE GİR (+ / -) ==================== -->
             <section id="tab-grading" class="space-y-4">
@@ -397,8 +425,9 @@
                         </h3>
                         <form onsubmit="handleUpdateCredentials(event)" class="space-y-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Yeni Kullanıcı Adı</label>
+                                <label id="set-username-label" class="block text-xs font-bold text-slate-600 mb-1">Yeni Kullanıcı Adı</label>
                                 <input type="text" id="set-username" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+                                <p id="set-username-hint" class="hidden text-[11px] text-slate-400 mt-1">Bulut modunda e-posta adresiniz Firebase Console üzerinden yönetilir.</p>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1">Yeni Şifre</label>
@@ -424,6 +453,13 @@
                             <i class="fa-solid fa-trash-can mr-1"></i> Tüm Sınıfları ve Kayıtları Temizle
                         </button>
                         <div class="pt-3 border-t border-slate-100 space-y-2">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+                                <span>Bulut Bağlantı Durumu</span>
+                                <span id="cloud-settings-status" class="text-slate-500">Yapılandırılmadı (Yerel Mod)</span>
+                            </div>
+                            <button type="button" id="btn-migrate-local" onclick="migrateLocalToCloud()" class="hidden w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-navy-900 border border-blue-200 font-bold rounded-xl text-xs">
+                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Yerel Verileri Buluta Aktar
+                            </button>
                             <div class="flex items-center justify-between text-xs font-bold text-slate-600">
                                 <span>Depolama Kullanımı (localStorage)</span>
                                 <span id="storage-quota-text">0 KB</span>
@@ -513,6 +549,39 @@
 
         const STORAGE_KEY = 'kisisel_sinif_takip_v1';
 
+        // ============================================================
+        // FIREBASE BULUT YAPILANDIRMASI
+        // Firebase Console -> Project Settings -> Your apps (</>) bölümünden
+        // aldığınız firebaseConfig değerlerini aşağıya yapıştırın.
+        // ============================================================
+        const FIREBASE_CONFIG = {
+            apiKey: "BURAYA_API_KEY",
+            authDomain: "BURAYA_AUTH_DOMAIN",
+            projectId: "BURAYA_PROJECT_ID",
+            storageBucket: "BURAYA_STORAGE_BUCKET",
+            messagingSenderId: "BURAYA_MESSAGING_SENDER_ID",
+            appId: "BURAYA_APP_ID"
+        };
+
+        // Kullanıcı adı '@' içermiyorsa otomatik eklenecek varsayılan e-posta uzantısı
+        const DEFAULT_AUTH_DOMAIN_SUFFIX = '@okul.local';
+
+        const isFirebaseConfigured = Boolean(
+            FIREBASE_CONFIG.apiKey &&
+            !FIREBASE_CONFIG.apiKey.startsWith('BURAYA_') &&
+            FIREBASE_CONFIG.projectId &&
+            !FIREBASE_CONFIG.projectId.startsWith('BURAYA_')
+        );
+
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let cloudActive = false;
+        let currentCloudUser = null;
+        let unsubListeners = [];
+        let localMigrationSnapshot = null;
+        let initialCloudCheckDone = false;
+
         function createDefaultData() {
             return {
                 auth: { configured: false, user: '', passHash: '', salt: '' },
@@ -555,7 +624,40 @@
         let timerInterval = null;
         let timerRemaining = 300;
 
-        // --- TEMEL YARDIMCI FONKSİYONLAR (Eksik olan saveDB ve getTodayISO eklendi) ---
+        // --- SINIF ADINI GÜVENLİ FIRESTORE DOKÜMAN ID'SİNE ÇEVİRME ---
+        // Firestore doküman ID'leri '/' karakteri içeremeyeceği için UTF-8 hex kodlaması kullanılır.
+        function classToDocId(cls) {
+            const bytes = new TextEncoder().encode(String(cls || '').trim());
+            return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function updateSyncBadge(mode, text) {
+            const badge = document.getElementById('cloud-sync-badge');
+            const statusEl = document.getElementById('cloud-settings-status');
+            if (badge) {
+                if (mode === 'synced') {
+                    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-[9px] font-bold text-emerald-300 normal-case tracking-normal border border-emerald-400/30';
+                    badge.innerHTML = `<i class="fa-solid fa-cloud"></i> ${escapeHtml(text || 'Bulut Bağlı')}`;
+                } else if (mode === 'syncing') {
+                    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/20 text-[9px] font-bold text-amber-300 normal-case tracking-normal border border-amber-400/30';
+                    badge.innerHTML = `<i class="fa-solid fa-rotate fa-spin"></i> ${escapeHtml(text || 'Kaydediliyor')}`;
+                } else if (mode === 'error') {
+                    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-red-500/20 text-[9px] font-bold text-red-200 normal-case tracking-normal border border-red-400/30';
+                    badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(text || 'Bağlantı Hatası')}`;
+                } else {
+                    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white/10 text-[9px] font-bold text-slate-200 normal-case tracking-normal';
+                    badge.innerHTML = `<i class="fa-solid fa-hard-drive"></i> ${escapeHtml(text || 'Yerel Mod')}`;
+                }
+            }
+            if (statusEl) {
+                if (mode === 'synced') { statusEl.textContent = 'Bağlı ve Senkronize (Firebase)'; statusEl.className = 'text-emerald-700 font-bold'; }
+                else if (mode === 'syncing') { statusEl.textContent = 'Senkronize ediliyor...'; statusEl.className = 'text-amber-700 font-bold'; }
+                else if (mode === 'error') { statusEl.textContent = text || 'Bağlantı / İzin Hatası'; statusEl.className = 'text-red-600 font-bold'; }
+                else { statusEl.textContent = 'Yapılandırılmadı (Yerel Mod)'; statusEl.className = 'text-slate-500'; }
+            }
+        }
+
+        // --- TEMEL YARDIMCI FONKSİYONLAR ---
         function saveDB() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -563,6 +665,381 @@
                 console.error('Kayıt hatası:', e);
                 showToast('Veri kaydedilemedi! Depolama alanını kontrol edin.', 'error');
             }
+        }
+
+        // --- FIREBASE BAŞLATMA & GERÇEK ZAMANLI DİNLEYİCİLER ---
+        function initFirebase() {
+            if (!isFirebaseConfigured || typeof firebase === 'undefined') {
+                cloudActive = false;
+                updateSyncBadge('local', 'Yerel Mod');
+                updateLoginUI();
+                return;
+            }
+            try {
+                fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+                fbAuth = firebase.auth();
+                fbDb = firebase.firestore();
+                cloudActive = true;
+
+                // Okulda internet kesilirse çevrimdışı çalışıp bağlantı gelince otomatik eşitler.
+                fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+                fbAuth.onAuthStateChanged(user => {
+                    if (user) {
+                        currentCloudUser = user;
+                        enterAppAfterCloudLogin(user);
+                    } else {
+                        currentCloudUser = null;
+                        stopCloudListeners();
+                        initialCloudCheckDone = false;
+                        document.getElementById('login-password').value = '';
+                        document.getElementById('app-view').classList.add('hidden');
+                        document.getElementById('login-view').classList.remove('hidden');
+                        updateLoginUI();
+                    }
+                });
+                updateLoginUI();
+            } catch (err) {
+                console.error('Firebase başlatma hatası:', err);
+                cloudActive = false;
+                updateSyncBadge('error', 'Firebase Hatası');
+                showToast('Firebase bağlantısı kurulamadı, yerel modda açıldı.', 'error');
+                updateLoginUI();
+            }
+        }
+
+        function enterAppAfterCloudLogin(user) {
+            // İlk bulut girişinde bu cihazda daha önceden kayıtlı yerel veri varsa yedekle.
+            try {
+                const rawLocal = localStorage.getItem(STORAGE_KEY);
+                if (rawLocal) {
+                    const parsed = JSON.parse(rawLocal);
+                    const hasData = Object.keys(parsed.classes || {}).length > 0 ||
+                        Object.keys(parsed.records || {}).length > 0 ||
+                        Object.keys(parsed.notes || {}).length > 0;
+                    if (hasData) {
+                        localMigrationSnapshot = parsed;
+                        const btnMig = document.getElementById('btn-migrate-local');
+                        if (btnMig) btnMig.classList.remove('hidden');
+                    }
+                }
+            } catch (e) {}
+
+            const displayName = (user.email || 'Öğretmen').split('@')[0];
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+            document.getElementById('header-user-name').textContent = displayName;
+
+            const setUserInp = document.getElementById('set-username');
+            const setUserLbl = document.getElementById('set-username-label');
+            const setUserHint = document.getElementById('set-username-hint');
+            if (setUserInp) { setUserInp.value = user.email || displayName; setUserInp.readOnly = true; }
+            if (setUserLbl) setUserLbl.textContent = 'Hesap E-postası';
+            if (setUserHint) setUserHint.classList.remove('hidden');
+
+            switchTab('grading');
+            startCloudListeners(user.uid);
+        }
+
+        function stopCloudListeners() {
+            unsubListeners.forEach(fn => { try { fn(); } catch (e) {} });
+            unsubListeners = [];
+        }
+
+        function refreshActiveTabUI() {
+            if (!document.getElementById('tab-grading').classList.contains('hidden')) {
+                populateGradingSelectors();
+                renderGradingStudents();
+            } else if (!document.getElementById('tab-classes').classList.contains('hidden')) {
+                renderClassesAccordion();
+            } else if (!document.getElementById('tab-tasks').classList.contains('hidden')) {
+                renderTasksList();
+            } else if (!document.getElementById('tab-reports').classList.contains('hidden')) {
+                populateReportSelectors();
+                renderReportsView();
+            } else if (!document.getElementById('tab-settings').classList.contains('hidden')) {
+                updateStorageQuotaUI();
+            }
+        }
+
+        function handleCloudError(err) {
+            console.error('Firestore hatası:', err);
+            if (err && err.code === 'permission-denied') {
+                updateSyncBadge('error', 'İzin Hatası');
+                showToast('Bulut erişim izni reddedildi! Firestore kurallarınızı kontrol edin.', 'error');
+            } else {
+                updateSyncBadge('error', 'Çevrimdışı');
+            }
+        }
+
+        function startCloudListeners(uid) {
+            stopCloudListeners();
+            updateSyncBadge('syncing', 'Eşitleniyor');
+            const userDoc = fbDb.collection('users').doc(uid);
+
+            // 1. Meta (Görevler ve Tercihler)
+            const unsubMeta = userDoc.collection('sinif_meta').doc('config').onSnapshot(snap => {
+                if (snap.exists) {
+                    const data = snap.data() || {};
+                    if (Array.isArray(data.tasks) && data.tasks.length) db.tasks = data.tasks;
+                    if (data.prefs) {
+                        db.prefs = { ...db.prefs, ...data.prefs };
+                        document.body.classList.toggle('dark-mode', Boolean(db.prefs.darkMode));
+                        const icon = document.querySelector('#btn-sound i');
+                        if (icon) icon.className = db.prefs.sound !== false ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+                    }
+                    saveDB();
+                    refreshActiveTabUI();
+                }
+                updateSyncBadge('synced', 'Bulut Bağlı');
+            }, handleCloudError);
+
+            // 2. Sınıflar ve Öğrenci Listeleri
+            const unsubClasses = userDoc.collection('sinif_classes').onSnapshot(snap => {
+                if (!initialCloudCheckDone) {
+                    initialCloudCheckDone = true;
+                    if (snap.empty && localMigrationSnapshot) {
+                        document.getElementById('cloud-migration-banner').classList.remove('hidden');
+                        updateSyncBadge('synced', 'Bulut Bağlı');
+                        return;
+                    }
+                }
+                const nextClasses = {};
+                snap.forEach(doc => {
+                    const d = doc.data() || {};
+                    if (d.name) nextClasses[d.name] = Array.isArray(d.students) ? d.students : [];
+                });
+                db.classes = nextClasses;
+                saveDB();
+                refreshActiveTabUI();
+                updateSyncBadge('synced', 'Bulut Bağlı');
+            }, handleCloudError);
+
+            // 3. Artı / Eksi Kayıtları (Sınıf bazlı dokümanlardan birleştirilir)
+            const unsubRecords = userDoc.collection('sinif_records').onSnapshot(snap => {
+                const nextRecords = {};
+                snap.forEach(doc => {
+                    const recMap = (doc.data() || {}).records;
+                    if (recMap && typeof recMap === 'object') Object.assign(nextRecords, recMap);
+                });
+                // Bulut boş ama yerel aktarım bekliyorsa yerel veriyi ekranda silme
+                if (snap.empty && localMigrationSnapshot && !document.getElementById('cloud-migration-banner').classList.contains('hidden')) {
+                    return;
+                }
+                db.records = nextRecords;
+                saveDB();
+                refreshActiveTabUI();
+            }, handleCloudError);
+
+            // 4. Kişisel Öğretmen Notları
+            const unsubNotes = userDoc.collection('sinif_notes').onSnapshot(snap => {
+                const nextNotes = {};
+                snap.forEach(doc => {
+                    const noteMap = (doc.data() || {}).notes;
+                    if (noteMap && typeof noteMap === 'object') Object.assign(nextNotes, noteMap);
+                });
+                if (snap.empty && localMigrationSnapshot && !document.getElementById('cloud-migration-banner').classList.contains('hidden')) {
+                    return;
+                }
+                db.notes = nextNotes;
+                saveDB();
+                refreshActiveTabUI();
+            }, handleCloudError);
+
+            unsubListeners.push(unsubMeta, unsubClasses, unsubRecords, unsubNotes);
+        }
+
+        // --- BULUT YAZMA YARDIMCILARI ---
+        function userCloudRoot() {
+            if (!cloudActive || !currentCloudUser || !fbDb) return null;
+            return fbDb.collection('users').doc(currentCloudUser.uid);
+        }
+
+        async function syncMetaDoc() {
+            const root = userCloudRoot();
+            if (!root) return;
+            try {
+                updateSyncBadge('syncing', 'Kaydediliyor');
+                await root.collection('sinif_meta').doc('config').set({
+                    tasks: db.tasks,
+                    prefs: db.prefs,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                updateSyncBadge('synced', 'Bulut Bağlı');
+            } catch (err) { handleCloudError(err); }
+        }
+
+        async function syncClassDoc(cls, students) {
+            const root = userCloudRoot();
+            if (!root || !cls) return;
+            try {
+                updateSyncBadge('syncing', 'Kaydediliyor');
+                await root.collection('sinif_classes').doc(classToDocId(cls)).set({
+                    name: cls,
+                    students: Array.isArray(students) ? students : [],
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                updateSyncBadge('synced', 'Bulut Bağlı');
+            } catch (err) { handleCloudError(err); }
+        }
+
+        async function deleteClassCloud(cls) {
+            const root = userCloudRoot();
+            if (!root || !cls) return;
+            try {
+                const docId = classToDocId(cls);
+                const batch = fbDb.batch();
+                batch.delete(root.collection('sinif_classes').doc(docId));
+                batch.delete(root.collection('sinif_records').doc(docId));
+                batch.delete(root.collection('sinif_notes').doc(docId));
+                await batch.commit();
+                updateSyncBadge('synced', 'Bulut Bağlı');
+            } catch (err) { handleCloudError(err); }
+        }
+
+        async function syncRecordChange(cls, key, value) {
+            const root = userCloudRoot();
+            if (!root || !cls || !key) return;
+            try {
+                updateSyncBadge('syncing', 'Kaydediliyor');
+                const fieldVal = value ? value : firebase.firestore.FieldValue.delete();
+                await root.collection('sinif_records').doc(classToDocId(cls)).set({
+                    className: cls,
+                    records: { [key]: fieldVal },
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                updateSyncBadge('synced', 'Bulut Bağlı');
+            } catch (err) { handleCloudError(err); }
+        }
+
+        async function syncClassRecordsBulk(cls, patchMap) {
+            const root = userCloudRoot();
+            if (!root || !cls || !patchMap) return;
+            try {
+                updateSyncBadge('syncing', 'Kaydediliyor');
+                await root.collection('sinif_records').doc(classToDocId(cls)).set({
+                    className: cls,
+                    records: patchMap,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                updateSyncBadge('synced', 'Bulut Bağlı');
+            } catch (err) { handleCloudError(err); }
+        }
+
+        async function syncNoteChange(cls, key, noteText) {
+            const root = userCloudRoot();
+            if (!root || !cls || !key) return;
+            try {
+                updateSyncBadge('syncing', 'Kaydediliyor');
+                const fieldVal = noteText ? noteText : firebase.firestore.FieldValue.delete();
+                await root.collection('sinif_notes').doc(classToDocId(cls)).set({
+                    className: cls,
+                    notes: { [key]: fieldVal },
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                updateSyncBadge('synced', 'Bulut Bağlı');
+            } catch (err) { handleCloudError(err); }
+        }
+
+        async function pushFullDbToCloud(dataObj) {
+            const root = userCloudRoot();
+            if (!root || !dataObj) return;
+            updateSyncBadge('syncing', 'Aktarılıyor');
+
+            const tasksToSave = Array.isArray(dataObj.tasks) && dataObj.tasks.length
+                ? dataObj.tasks
+                : db.tasks;
+            const prefsToSave = dataObj.prefs || db.prefs;
+
+            const recordsByClass = {};
+            Object.entries(dataObj.records || {}).forEach(([k, v]) => {
+                const cls = k.split('__')[2];
+                if (!cls) return;
+                if (!recordsByClass[cls]) recordsByClass[cls] = {};
+                recordsByClass[cls][k] = v;
+            });
+
+            const notesByClass = {};
+            Object.entries(dataObj.notes || {}).forEach(([k, v]) => {
+                const cls = k.split('__')[0];
+                if (!cls) return;
+                if (!notesByClass[cls]) notesByClass[cls] = {};
+                notesByClass[cls][k] = v;
+            });
+
+            const ops = [];
+            ops.push({
+                ref: root.collection('sinif_meta').doc('config'),
+                data: { tasks: tasksToSave, prefs: prefsToSave, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
+            });
+            Object.entries(dataObj.classes || {}).forEach(([cls, students]) => {
+                ops.push({
+                    ref: root.collection('sinif_classes').doc(classToDocId(cls)),
+                    data: { name: cls, students: Array.isArray(students) ? students : [], updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
+                });
+            });
+            Object.entries(recordsByClass).forEach(([cls, recMap]) => {
+                ops.push({
+                    ref: root.collection('sinif_records').doc(classToDocId(cls)),
+                    data: { className: cls, records: recMap, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
+                });
+            });
+            Object.entries(notesByClass).forEach(([cls, noteMap]) => {
+                ops.push({
+                    ref: root.collection('sinif_notes').doc(classToDocId(cls)),
+                    data: { className: cls, notes: noteMap, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
+                });
+            });
+
+            // Firestore tek batch limiti 500 olduğundan parçalayarak yazıyoruz.
+            for (let i = 0; i < ops.length; i += 400) {
+                const batch = fbDb.batch();
+                ops.slice(i, i + 400).forEach(op => batch.set(op.ref, op.data));
+                await batch.commit();
+            }
+            updateSyncBadge('synced', 'Bulut Bağlı');
+        }
+
+        async function deleteAllCloudData() {
+            const root = userCloudRoot();
+            if (!root) return;
+            updateSyncBadge('syncing', 'Siliniyor');
+            const colNames = ['sinif_classes', 'sinif_records', 'sinif_notes'];
+            const allRefs = [];
+            for (const cName of colNames) {
+                const snap = await root.collection(cName).get();
+                snap.forEach(doc => allRefs.push(doc.ref));
+            }
+            for (let i = 0; i < allRefs.length; i += 400) {
+                const batch = fbDb.batch();
+                allRefs.slice(i, i + 400).forEach(r => batch.delete(r));
+                await batch.commit();
+            }
+            updateSyncBadge('synced', 'Bulut Bağlı');
+        }
+
+        async function migrateLocalToCloud() {
+            if (!cloudActive || !currentCloudUser) {
+                showToast('Önce Firebase bulut bağlantısını yapılandırın.', 'error');
+                return;
+            }
+            const source = localMigrationSnapshot || db;
+            try {
+                await pushFullDbToCloud(source);
+                localMigrationSnapshot = null;
+                document.getElementById('cloud-migration-banner').classList.add('hidden');
+                const btnMig = document.getElementById('btn-migrate-local');
+                if (btnMig) btnMig.classList.add('hidden');
+                showToast('Tüm yerel verileriniz başarıyla buluta aktarıldı!', 'success');
+            } catch (err) {
+                handleCloudError(err);
+                showToast('Aktarım sırasında hata oluştu.', 'error');
+            }
+        }
+
+        function dismissMigrationBanner() {
+            document.getElementById('cloud-migration-banner').classList.add('hidden');
+        }
         }
 
         function getTodayISO() {
@@ -595,15 +1072,33 @@
         }
 
         function updateLoginUI() {
-            const isSetup = !db.auth.configured;
             const badge = document.getElementById('login-mode-badge');
+            const fbBadge = document.getElementById('login-firebase-badge');
             const confirmWrap = document.getElementById('login-confirm-wrap');
             const confirmInp = document.getElementById('login-password-confirm');
             const submitText = document.getElementById('login-submit-text');
+            const userInp = document.getElementById('login-username');
+            const footerInfo = document.getElementById('login-footer-info');
+
+            if (cloudActive) {
+                // Bulut modunda dışarıdan hiç kimse hesap oluşturamaz, sadece Firebase Console'daki kullanıcı giriş yapar.
+                if (badge) badge.classList.add('hidden');
+                if (fbBadge) fbBadge.classList.remove('hidden');
+                if (confirmWrap) confirmWrap.classList.add('hidden');
+                if (confirmInp) confirmInp.required = false;
+                if (submitText) submitText.textContent = 'Güvenli Giriş Yap';
+                if (userInp) userInp.placeholder = 'Kullanıcı adı veya e-posta (örn: tcilker)';
+                if (footerInfo) footerInfo.innerHTML = '<i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> <strong>Firebase Authentication</strong> korumalıdır. Yeni hesap sadece yönetici tarafından açılır.';
+                return;
+            }
+
+            if (fbBadge) fbBadge.classList.add('hidden');
+            const isSetup = !db.auth.configured;
             if (badge) badge.classList.toggle('hidden', !isSetup);
             if (confirmWrap) confirmWrap.classList.toggle('hidden', !isSetup);
             if (confirmInp) confirmInp.required = isSetup;
             if (submitText) submitText.textContent = isSetup ? 'Hesabı Oluştur ve Giriş Yap' : 'Sisteme Giriş Yap';
+            if (footerInfo) footerInfo.innerHTML = '<i class="fa-solid fa-lock text-emerald-600 mr-1"></i> Şifreniz cihazınızda <strong>SHA-256</strong> ile şifrelenerek saklanır.';
         }
 
         // --- GİRİŞ / ÇIKIŞ ---
@@ -617,6 +1112,41 @@
             const u = document.getElementById('login-username').value.trim();
             const p = document.getElementById('login-password').value;
 
+            // 1. FIREBASE BULUT GİRİŞİ
+            if (cloudActive && fbAuth) {
+                const email = u.includes('@') ? u : `${u}${DEFAULT_AUTH_DOMAIN_SUFFIX}`;
+                const btn = document.getElementById('login-submit-btn');
+                const txt = document.getElementById('login-submit-text');
+                if (btn) btn.disabled = true;
+                if (txt) txt.textContent = 'Giriş yapılıyor...';
+                try {
+                    await fbAuth.signInWithEmailAndPassword(email, p);
+                    failedAttempts = 0;
+                    showToast('Bulut hesabınıza giriş yapıldı!', 'success');
+                } catch (err) {
+                    const code = err?.code || '';
+                    if (code === 'auth/too-many-requests') {
+                        showToast('Çok fazla deneme yapıldı. Lütfen biraz bekleyin.', 'error');
+                    } else if (code === 'auth/network-request-failed') {
+                        showToast('İnternet bağlantınızı kontrol edin.', 'error');
+                    } else {
+                        failedAttempts++;
+                        if (failedAttempts >= 5) {
+                            lockUntil = Date.now() + 30000;
+                            failedAttempts = 0;
+                            showToast('5 hatalı deneme! Giriş 30 saniye kilitlendi.', 'error');
+                        } else {
+                            showToast(`Kullanıcı adı/e-posta veya şifre hatalı! (Kalan: ${5 - failedAttempts})`, 'error');
+                        }
+                    }
+                } finally {
+                    if (btn) btn.disabled = false;
+                    if (txt) txt.textContent = 'Güvenli Giriş Yap';
+                }
+                return;
+            }
+
+            // 2. YEREL MOD GİRİŞİ (Firebase config henüz doldurulmadıysa)
             if (!db.auth.configured) {
                 const p2 = document.getElementById('login-password-confirm').value;
                 if (u.length < 3) { showToast('Kullanıcı adı en az 3 karakter olmalı.', 'error'); return; }
@@ -663,6 +1193,12 @@
         }
 
         function logout() {
+            if (cloudActive && fbAuth) {
+                fbAuth.signOut().then(() => {
+                    showToast('Oturum güvenle kapatıldı.', 'info');
+                }).catch(() => {});
+                return;
+            }
             document.getElementById('login-password').value = '';
             document.getElementById('app-view').classList.add('hidden');
             document.getElementById('login-view').classList.remove('hidden');
@@ -673,6 +1209,26 @@
             e.preventDefault();
             const newUser = document.getElementById('set-username').value.trim();
             const newPass = document.getElementById('set-password').value;
+
+            if (cloudActive && fbAuth && fbAuth.currentUser) {
+                if (newPass.length < 6) {
+                    showToast('Firebase şifresi en az 6 karakter olmalıdır.', 'error');
+                    return;
+                }
+                try {
+                    await fbAuth.currentUser.updatePassword(newPass);
+                    document.getElementById('set-password').value = '';
+                    showToast('Bulut şifreniz başarıyla güncellendi!', 'success');
+                } catch (err) {
+                    if (err?.code === 'auth/requires-recent-login') {
+                        showToast('Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra şifre değiştirin.', 'error');
+                    } else {
+                        showToast('Şifre güncellenemedi: ' + (err?.message || 'Bilinmeyen hata'), 'error');
+                    }
+                }
+                return;
+            }
+
             if (newUser.length < 3 || newPass.length < 4) {
                 showToast('Kullanıcı adı en az 3, şifre en az 4 karakter olmalı.', 'error');
                 return;
@@ -864,6 +1420,7 @@
                 playBeep(grade === 'plus' ? 660 : 280, 0.08);
             }
             saveDB();
+            syncRecordChange(cls, key, db.records[key] || null);
             renderGradingStudents();
         }
 
@@ -875,6 +1432,7 @@
                 undoStack.push({ key, prevVal: db.records[key] });
                 delete db.records[key];
                 saveDB();
+                syncRecordChange(cls, key, null);
                 renderGradingStudents();
                 showToast('Seçim temizlendi.', 'info');
             }
@@ -882,7 +1440,7 @@
 
         function saveCurrentGradingSession() {
             saveDB();
-            showToast('Değişiklikler başarıyla kaydedildi!', 'success');
+            showToast(cloudActive ? 'Değişiklikler bulut hesabınıza kaydedildi!' : 'Değişiklikler başarıyla kaydedildi!', 'success');
         }
 
         function undoLastAction() {
@@ -890,7 +1448,9 @@
             if (!last) { showToast('Geri alınacak işlem yok.', 'info'); return; }
             if (last.prevVal) db.records[last.key] = last.prevVal;
             else delete db.records[last.key];
+            const cls = (last.key || '').split('__')[2];
             saveDB();
+            if (cls) syncRecordChange(cls, last.key, last.prevVal || null);
             renderGradingStudents();
             showToast('Son işlem geri alındı.', 'info');
         }
@@ -900,8 +1460,14 @@
             const taskId = document.getElementById('grade-task-select').value;
             const date = document.getElementById('grade-date-input').value || getTodayISO();
             if (!cls || !taskId || !db.classes[cls]) return;
-            db.classes[cls].forEach(s => { db.records[`${date}__${taskId}__${cls}__${s.no}`] = 'plus'; });
+            const patch = {};
+            db.classes[cls].forEach(s => {
+                const k = `${date}__${taskId}__${cls}__${s.no}`;
+                db.records[k] = 'plus';
+                patch[k] = 'plus';
+            });
             saveDB();
+            syncClassRecordsBulk(cls, patch);
             renderGradingStudents();
             playBeep(780, 0.12);
             showToast(`${cls} sınıfındaki tüm öğrencilere +1 verildi.`, 'success');
@@ -922,6 +1488,7 @@
             if (!cls) return;
             if (!db.classes[cls]) db.classes[cls] = [];
             saveDB();
+            syncClassDoc(cls, db.classes[cls]);
             document.getElementById('new-class-name').value = '';
             renderClassesAccordion();
             showToast(`${cls} sınıfı oluşturuldu.`, 'success');
@@ -940,6 +1507,7 @@
             }
             db.classes[cls].push({ no, name });
             saveDB();
+            syncClassDoc(cls, db.classes[cls]);
             document.getElementById('manual-no').value = '';
             document.getElementById('manual-name').value = '';
             renderClassesAccordion();
@@ -950,13 +1518,17 @@
             if (!db.classes[cls]) return;
             db.classes[cls] = db.classes[cls].filter(s => String(s.no) !== String(no));
             saveDB();
+            syncClassDoc(cls, db.classes[cls]);
             renderClassesAccordion();
             showToast('Öğrenci silindi.', 'info');
         }
 
         function deleteEntireClass(cls) {
             delete db.classes[cls];
+            Object.keys(db.records || {}).forEach(k => { if (k.split('__')[2] === cls) delete db.records[k]; });
+            Object.keys(db.notes || {}).forEach(k => { if (k.split('__')[0] === cls) delete db.notes[k]; });
             saveDB();
+            deleteClassCloud(cls);
             renderClassesAccordion();
             showToast(`${cls} sınıfı silindi.`, 'info');
         }
@@ -1070,13 +1642,16 @@
         }
 
         function confirmImportPreview() {
+            const touched = new Set();
             pendingImportRows.forEach(r => {
                 if (!db.classes[r.cls]) db.classes[r.cls] = [];
                 if (!db.classes[r.cls].some(s => String(s.no) === String(r.no))) {
                     db.classes[r.cls].push({ no: r.no, name: r.name });
                 }
+                touched.add(r.cls);
             });
             saveDB();
+            touched.forEach(cls => syncClassDoc(cls, db.classes[cls]));
             showToast(`${pendingImportRows.length} öğrenci kaydedildi!`, 'success');
             cancelImportPreview();
             renderClassesAccordion();
@@ -1089,6 +1664,7 @@
             if (!val) return;
             db.tasks.push({ id: 't_' + Date.now(), name: val });
             saveDB();
+            syncMetaDoc();
             document.getElementById('new-task-input').value = '';
             renderTasksList();
             showToast('Yeni görev eklendi.', 'success');
@@ -1098,6 +1674,7 @@
             if (db.tasks.length <= 1) { showToast('En az 1 görev kalmalıdır.', 'error'); return; }
             db.tasks = db.tasks.filter(t => t.id !== id);
             saveDB();
+            syncMetaDoc();
             renderTasksList();
             showToast('Görev silindi.', 'info');
         }
@@ -1214,6 +1791,7 @@
             if (noteVal) db.notes[key] = noteVal;
             else delete db.notes[key];
             saveDB();
+            syncNoteChange(activeDetailCtx.cls, key, noteVal || null);
             renderGradingStudents();
             showToast(noteVal ? 'Kişisel not kaydedildi ve işaretlendi.' : 'Not temizlendi.', 'success');
         }
@@ -1261,9 +1839,17 @@
         function toggleSound() {
             db.prefs.sound = !db.prefs.sound;
             saveDB();
+            syncMetaDoc();
             const icon = document.querySelector('#btn-sound i');
             if (icon) icon.className = db.prefs.sound ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
             showToast(db.prefs.sound ? 'Sesler açıldı.' : 'Sesler kapatıldı.', 'info');
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            db.prefs.darkMode = document.body.classList.contains('dark-mode');
+            saveDB();
+            syncMetaDoc();
         }
 
         function toggleDarkMode() {
@@ -1307,25 +1893,42 @@
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = ev => {
+            reader.onload = async ev => {
                 try {
                     const parsed = JSON.parse(ev.target.result);
-                    db = parsed;
+                    db = {
+                        ...db,
+                        classes: parsed.classes || {},
+                        tasks: Array.isArray(parsed.tasks) && parsed.tasks.length ? parsed.tasks : db.tasks,
+                        records: parsed.records || {},
+                        notes: parsed.notes || {},
+                        prefs: parsed.prefs || db.prefs
+                    };
                     saveDB();
-                    showToast('Yedek geri yüklendi!', 'success');
+                    if (cloudActive && currentCloudUser) {
+                        await pushFullDbToCloud(db);
+                        showToast('Yedek geri yüklendi ve buluta aktarıldı!', 'success');
+                    } else {
+                        showToast('Yedek geri yüklendi!', 'success');
+                    }
                     switchTab('grading');
                 } catch (err) {
+                    console.error(err);
                     showToast('Geçersiz yedek dosyası.', 'error');
                 }
             };
             reader.readAsText(file);
+            e.target.value = '';
         }
 
         function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
-        function confirmResetAll() {
+        async function confirmResetAll() {
             db.classes = {}; db.records = {}; db.notes = {};
             saveDB();
             document.getElementById('reset-modal').classList.add('hidden');
+            if (cloudActive && currentCloudUser) {
+                try { await deleteAllCloudData(); } catch (err) { handleCloudError(err); }
+            }
             switchTab('grading');
             showToast('Tüm sınıflar ve kayıtlar temizlendi.', 'info');
         }
@@ -1344,6 +1947,7 @@
                 { no: '107', name: 'BURAK ÖZTÜRK' }, { no: '108', name: 'FATMA ARSLAN' }
             ];
             saveDB();
+            syncClassDoc('9/A', db.classes['9/A']);
             updateStorageQuotaUI();
             switchTab('grading');
             showToast('8 örnek öğrencili demo sınıf (9/A) yüklendi!', 'success');
@@ -1357,6 +1961,7 @@
             if (db.prefs?.darkMode) document.body.classList.add('dark-mode');
             updateLoginUI();
             updateStorageQuotaUI();
+            initFirebase();
         });
     </script>
 </body>
