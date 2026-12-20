@@ -554,6 +554,23 @@
         let activeDetailCtx = null;
         let timerInterval = null;
         let timerRemaining = 300;
+
+        // --- TEMEL YARDIMCI FONKSİYONLAR (Eksik olan saveDB ve getTodayISO eklendi) ---
+        function saveDB() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            } catch (e) {
+                console.error('Kayıt hatası:', e);
+                showToast('Veri kaydedilemedi! Depolama alanını kontrol edin.', 'error');
+            }
+        }
+
+        function getTodayISO() {
+            const d = new Date();
+            const tzOffset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - tzOffset).toISOString().slice(0, 10);
+        }
+
         // --- GÜVENLİ ŞİFRE ÖZETLEME (SHA-256 + Salt) ---
         async function hashPasswordSecure(password, salt) {
             const text = `${salt}:${password}`;
@@ -689,29 +706,6 @@
             const icon = btn.querySelector('i');
             if (inp.type === 'password') { inp.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash'); }
             else { inp.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
-        }
-
-        // --- GİRİŞ / ÇIKIŞ ---
-        function handleLogin(e) {
-            e.preventDefault();
-            const u = document.getElementById('login-username').value.trim();
-            const p = document.getElementById('login-password').value;
-            if (u.toLowerCase() === (db.auth.user || 'ogretmen').toLowerCase() && p === (db.auth.pass || '1234')) {
-                document.getElementById('login-view').classList.add('hidden');
-                document.getElementById('app-view').classList.remove('hidden');
-                document.getElementById('header-user-name').textContent = u;
-                document.getElementById('set-username').value = db.auth.user;
-                switchTab('grading');
-                showToast('Hoş geldiniz!', 'success');
-            } else {
-                showToast('Kullanıcı adı veya şifre hatalı!', 'error');
-            }
-        }
-
-        function logout() {
-            document.getElementById('login-password').value = '';
-            document.getElementById('app-view').classList.add('hidden');
-            document.getElementById('login-view').classList.remove('hidden');
         }
 
         // --- SEKME GEÇİŞLERİ ---
@@ -1297,15 +1291,6 @@
             switchTab('grading');
             const q = document.getElementById('grade-search-input');
             if (q) { q.focus(); q.select(); }
-        }
-
-        function handleUpdateCredentials(e) {
-            e.preventDefault();
-            db.auth.user = document.getElementById('set-username').value.trim();
-            db.auth.pass = document.getElementById('set-password').value;
-            saveDB();
-            document.getElementById('header-user-name').textContent = db.auth.user;
-            showToast('Giriş bilgileri güncellendi!', 'success');
         }
 
         function exportBackupJSON() {
