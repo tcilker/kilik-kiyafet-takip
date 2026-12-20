@@ -555,12 +555,13 @@
         // aldığınız firebaseConfig değerlerini aşağıya yapıştırın.
         // ============================================================
         const FIREBASE_CONFIG = {
-            apiKey: "BURAYA_API_KEY",
-            authDomain: "BURAYA_AUTH_DOMAIN",
-            projectId: "BURAYA_PROJECT_ID",
-            storageBucket: "BURAYA_STORAGE_BUCKET",
-            messagingSenderId: "BURAYA_MESSAGING_SENDER_ID",
-            appId: "BURAYA_APP_ID"
+            apiKey: "AIzaSyBQGvcU1htPNAH0UoF42FMWIq3vfRri_Wo",
+            authDomain: "kilik-kiyafet-kontrol-20b37.firebaseapp.com",
+            projectId: "kilik-kiyafet-kontrol-20b37",
+            storageBucket: "kilik-kiyafet-kontrol-20b37.firebasestorage.app",
+            messagingSenderId: "1087537666791",
+            appId: "1:1087537666791:web:67438069cce03a1e742042",
+            measurementId: "G-1T3J3GD52B"
         };
 
         // Kullanıcı adı '@' içermiyorsa otomatik eklenecek varsayılan e-posta uzantısı
@@ -1039,7 +1040,6 @@
 
         function dismissMigrationBanner() {
             document.getElementById('cloud-migration-banner').classList.add('hidden');
-        }
         }
 
         function getTodayISO() {
@@ -1850,12 +1850,6 @@
             db.prefs.darkMode = document.body.classList.contains('dark-mode');
             saveDB();
             syncMetaDoc();
-        }
-
-        function toggleDarkMode() {
-            document.body.classList.toggle('dark-mode');
-            db.prefs.darkMode = document.body.classList.contains('dark-mode');
-            saveDB();
         }
 
         function togglePrivacyMode() {
