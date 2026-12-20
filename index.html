@@ -791,14 +791,50 @@
             for (let p = 1; p <= pdf.numPages; p++) {
                 const page = await pdf.getPage(p);
                 const content = await page.getTextContent();
-                const byY = {};
-                content.items.forEach(item => {
-                    const y = Math.round(item.transform[5] / 5) * 5;
-                    if (!byY[y]) byY[y] = [];
-                    byY[y].push({ x: item.transform[4], str: item.str.trim() });
+
+                // Metin parçalarını Y koordinatına göre (üstten alta) satırlara ayır
+                const items = content.items
+                    .map(it => ({
+                        x: it.transform[4],
+                        y: it.transform[5],
+                        w: it.width || 0,
+                        str: String(it.str || '')
+                    }))
+                    .filter(it => it.str.trim().length > 0);
+
+                items.sort((a, b) => (Math.abs(b.y - a.y) > 3 ? b.y - a.y : a.x - b.x));
+
+                const rows = [];
+                items.forEach(it => {
+                    const lastRow = rows[rows.length - 1];
+                    if (lastRow && Math.abs(lastRow.y - it.y) <= 3.5) {
+                        lastRow.items.push(it);
+                    } else {
+                        rows.push({ y: it.y, items: [it] });
+                    }
                 });
-                Object.keys(byY).sort((a, b) => Number(b) - Number(a)).forEach(y => {
-                    const line = byY[y].sort((a, b) => a.x - b.x).map(i => i.str).filter(Boolean).join(' ').trim();
+
+                rows.forEach(row => {
+                    row.items.sort((a, b) => a.x - b.x);
+                    let line = '';
+                    let prevEndX = null;
+
+                    row.items.forEach(it => {
+                        const text = it.str.trim();
+                        if (!text) return;
+
+                        if (prevEndX !== null) {
+                            const gap = it.x - prevEndX;
+                            // Parçalar birbirine çok yakınsa (aynı kelimenin Türkçe harfi ise) boşluk koyma
+                            if (gap > 2.2) {
+                                line += ' ';
+                            }
+                        }
+                        line += text;
+                        prevEndX = it.x + (it.w || text.length * 4.5);
+                    });
+
+                    line = line.replace(/\s+/g, ' ').trim();
                     if (line) lines.push(line);
                 });
             }
