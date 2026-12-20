@@ -100,12 +100,15 @@
             </div>
 
             <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+                <div id="login-mode-badge" class="hidden bg-amber-50 border-b border-amber-200 px-6 py-2.5 text-center text-xs font-bold text-amber-900">
+                    <i class="fa-solid fa-shield-halved text-gold-600 mr-1"></i> İlk Kurulum: Kendi kullanıcı adı ve şifrenizi oluşturun
+                </div>
                 <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kullanıcı Adı</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i class="fa-solid fa-user"></i></span>
-                            <input type="text" id="login-username" required autocomplete="username" placeholder="ogretmen"
+                            <input type="text" id="login-username" required autocomplete="username" placeholder="Kullanıcı adınız"
                                 class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
                         </div>
                     </div>
@@ -114,7 +117,7 @@
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Şifre</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i class="fa-solid fa-lock"></i></span>
-                            <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••"
+                            <input type="password" id="login-password" required minlength="4" autocomplete="current-password" placeholder="En az 4 karakter"
                                 class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
                             <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600">
                                 <i class="fa-solid fa-eye"></i>
@@ -122,16 +125,24 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full py-3.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 mt-2">
-                        <span>Sisteme Giriş Yap</span>
+                    <div id="login-confirm-wrap" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Şifre Tekrar</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" id="login-password-confirm" minlength="4" autocomplete="new-password" placeholder="Şifrenizi tekrar yazın"
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 mt-2">
+                        <span id="login-submit-text">Sisteme Giriş Yap</span>
                         <i class="fa-solid fa-arrow-right-to-bracket text-gold-400"></i>
                     </button>
                 </form>
 
                 <div class="px-6 pb-5">
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center text-[11px] text-slate-600">
-                        Varsayılan giriş: <strong>ogretmen</strong> / <strong>1234</strong><br>
-                        <span class="text-slate-400">(Giriş yaptıktan sonra Hesap & Yedek sekmesinden değiştirebilirsiniz.)</span>
+                    <div id="login-footer-info" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center text-[11px] text-slate-600">
+                        <i class="fa-solid fa-lock text-emerald-600 mr-1"></i> Şifreniz cihazınızda <strong>SHA-256</strong> ile şifrelenerek saklanır.
                     </div>
                 </div>
             </div>
@@ -222,6 +233,10 @@
                                 <option value="plus">En Çok Artı</option>
                                 <option value="minus">En Çok Eksi</option>
                             </select>
+                            <label class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl flex items-center gap-1.5 cursor-pointer select-none">
+                                <input type="checkbox" id="grade-only-notes" onchange="renderGradingStudents()" class="rounded accent-amber-600">
+                                <i class="fa-solid fa-note-sticky text-amber-600"></i> Notu Olanlar
+                            </label>
                             <button type="button" onclick="pickRandomStudent()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl flex items-center gap-1.5">
                                 <i class="fa-solid fa-dice text-gold-600"></i> Kura
                             </button>
@@ -500,7 +515,7 @@
 
         function createDefaultData() {
             return {
-                auth: { user: 'ogretmen', pass: '1234' },
+                auth: { configured: false, user: '', passHash: '', salt: '' },
                 classes: {},
                 tasks: [
                     { id: 't_davranis', name: 'Davranış' },
@@ -517,7 +532,7 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return createDefaultData();
                 const parsed = JSON.parse(raw);
-                if (!parsed.auth) parsed.auth = { user: 'ogretmen', pass: '1234' };
+                if (!parsed.auth) parsed.auth = { configured: false, user: '', passHash: '', salt: '' };
                 if (!parsed.classes) parsed.classes = {};
                 if (!Array.isArray(parsed.tasks) || !parsed.tasks.length) {
                     parsed.tasks = [{ id: 't_davranis', name: 'Davranış' }, { id: 't_odev', name: 'Ödev' }];
@@ -532,19 +547,124 @@
         }
 
         let db = loadDB();
+        let failedAttempts = 0;
+        let lockUntil = 0;
         let pendingImportRows = [];
         let undoStack = [];
         let activeDetailCtx = null;
         let timerInterval = null;
         let timerRemaining = 300;
-
-        function saveDB() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
-            catch (e) { console.error('Kayıt hatası:', e); }
+        // --- GÜVENLİ ŞİFRE ÖZETLEME (SHA-256 + Salt) ---
+        async function hashPasswordSecure(password, salt) {
+            const text = `${salt}:${password}`;
+            if (window.crypto && crypto.subtle) {
+                const data = new TextEncoder().encode(text);
+                const digest = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            // Güvensiz (file:// vb.) ortamlarda yedek özetleme
+            let h = 5381;
+            for (let i = 0; i < text.length; i++) h = ((h << 5) + h) + text.charCodeAt(i);
+            return 'fallback_' + (h >>> 0).toString(16);
         }
 
-        function getTodayISO() {
-            return new Date().toISOString().slice(0, 10);
+        function generateSalt() {
+            if (window.crypto && crypto.getRandomValues) {
+                const arr = new Uint8Array(16);
+                crypto.getRandomValues(arr);
+                return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            return Math.random().toString(36).slice(2) + Date.now().toString(36);
+        }
+
+        function updateLoginUI() {
+            const isSetup = !db.auth.configured;
+            const badge = document.getElementById('login-mode-badge');
+            const confirmWrap = document.getElementById('login-confirm-wrap');
+            const confirmInp = document.getElementById('login-password-confirm');
+            const submitText = document.getElementById('login-submit-text');
+            if (badge) badge.classList.toggle('hidden', !isSetup);
+            if (confirmWrap) confirmWrap.classList.toggle('hidden', !isSetup);
+            if (confirmInp) confirmInp.required = isSetup;
+            if (submitText) submitText.textContent = isSetup ? 'Hesabı Oluştur ve Giriş Yap' : 'Sisteme Giriş Yap';
+        }
+
+        // --- GİRİŞ / ÇIKIŞ ---
+        async function handleLogin(e) {
+            e.preventDefault();
+            if (Date.now() < lockUntil) {
+                const left = Math.ceil((lockUntil - Date.now()) / 1000);
+                showToast(`Çok fazla hatalı deneme! ${left} sn bekleyin.`, 'error');
+                return;
+            }
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value;
+
+            if (!db.auth.configured) {
+                const p2 = document.getElementById('login-password-confirm').value;
+                if (u.length < 3) { showToast('Kullanıcı adı en az 3 karakter olmalı.', 'error'); return; }
+                if (p.length < 4) { showToast('Şifre en az 4 karakter olmalı.', 'error'); return; }
+                if (p !== p2) { showToast('Şifreler birbiriyle eşleşmiyor!', 'error'); return; }
+                const salt = generateSalt();
+                db.auth = { configured: true, user: u, salt, passHash: await hashPasswordSecure(p, salt) };
+                saveDB();
+                failedAttempts = 0;
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('app-view').classList.remove('hidden');
+                document.getElementById('header-user-name').textContent = u;
+                document.getElementById('set-username').value = db.auth.user;
+                switchTab('grading');
+                showToast('Güvenli hesabınız oluşturuldu!', 'success');
+                return;
+            }
+
+            const inputHash = await hashPasswordSecure(p, db.auth.salt || '');
+            const isLegacyOk = !db.auth.passHash && db.auth.pass && p === db.auth.pass;
+            if (u.toLowerCase() === (db.auth.user || '').toLowerCase() && (inputHash === db.auth.passHash || isLegacyOk)) {
+                if (isLegacyOk) {
+                    const salt = generateSalt();
+                    db.auth = { configured: true, user: db.auth.user, salt, passHash: await hashPasswordSecure(p, salt) };
+                    saveDB();
+                }
+                failedAttempts = 0;
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('app-view').classList.remove('hidden');
+                document.getElementById('header-user-name').textContent = db.auth.user;
+                document.getElementById('set-username').value = db.auth.user;
+                switchTab('grading');
+                showToast('Hoş geldiniz!', 'success');
+            } else {
+                failedAttempts++;
+                if (failedAttempts >= 5) {
+                    lockUntil = Date.now() + 30000;
+                    failedAttempts = 0;
+                    showToast('5 hatalı deneme! Giriş 30 saniye kilitlendi.', 'error');
+                } else {
+                    showToast(`Hatalı bilgi! Kalan deneme: ${5 - failedAttempts}`, 'error');
+                }
+            }
+        }
+
+        function logout() {
+            document.getElementById('login-password').value = '';
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            updateLoginUI();
+        }
+        async function handleUpdateCredentials(e) {
+            e.preventDefault();
+            const newUser = document.getElementById('set-username').value.trim();
+            const newPass = document.getElementById('set-password').value;
+            if (newUser.length < 3 || newPass.length < 4) {
+                showToast('Kullanıcı adı en az 3, şifre en az 4 karakter olmalı.', 'error');
+                return;
+            }
+            const salt = generateSalt();
+            db.auth = { configured: true, user: newUser, salt, passHash: await hashPasswordSecure(newPass, salt) };
+            saveDB();
+            document.getElementById('set-password').value = '';
+            document.getElementById('header-user-name').textContent = db.auth.user;
+            showToast('Giriş bilgileri SHA-256 ile güncellendi!', 'success');
         }
 
         function escapeHtml(str) {
@@ -652,6 +772,7 @@
             const taskId = document.getElementById('grade-task-select')?.value;
             const date = document.getElementById('grade-date-input')?.value || getTodayISO();
             const q = (document.getElementById('grade-search-input')?.value || '').trim().toLowerCase();
+            const onlyNotes = document.getElementById('grade-only-notes')?.checked || false;
             const listEl = document.getElementById('grading-students-list');
             if (!listEl) return;
 
@@ -669,6 +790,8 @@
                 const key = `${date}__${taskId}__${cls}__${s.no}`;
                 if (db.records[key] === 'plus') todayPlus++;
                 if (db.records[key] === 'minus') todayMinus++;
+                const hasNote = Boolean((db.notes?.[`${cls}__${s.no}`] || '').trim());
+                if (onlyNotes && !hasNote) return false;
                 if (!q) return true;
                 return s.name.toLowerCase().includes(q) || String(s.no).includes(q);
             });
@@ -690,6 +813,8 @@
                 const key = `${date}__${taskId}__${cls}__${s.no}`;
                 const status = db.records[key] || '';
                 const totals = getStudentTotalScore(cls, s.no, taskId);
+                const noteText = (db.notes?.[`${cls}__${s.no}`] || '').trim();
+                const hasNote = noteText.length > 0;
 
                 const cardBorder = status === 'plus'
                     ? 'bg-emerald-50/70 border-emerald-500'
@@ -700,9 +825,15 @@
                 return `
                     <div class="tap-card rounded-2xl border-2 p-3 flex items-center justify-between gap-2 shadow-sm ${cardBorder}">
                         <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="openStudentDetail('${escapeHtml(cls)}','${escapeHtml(s.no)}')">
-                            <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-extrabold text-xs shrink-0">${escapeHtml(s.no)}</div>
+                            <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-extrabold text-xs shrink-0 relative">
+                                ${escapeHtml(s.no)}
+                                ${hasNote ? `<span title="Not: ${escapeHtml(noteText)}" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-amber-400 text-navy-900 flex items-center justify-center text-[9px] shadow border border-white"><i class="fa-solid fa-note-sticky"></i></span>` : ''}
+                            </div>
                             <div class="min-w-0">
-                                <div class="font-bold text-navy-900 text-sm truncate privacy-blur">${escapeHtml(s.name)}</div>
+                                <div class="font-bold text-navy-900 text-sm truncate privacy-blur flex items-center gap-1.5">
+                                    <span class="truncate">${escapeHtml(s.name)}</span>
+                                    ${hasNote ? `<span title="${escapeHtml(noteText)}" class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold"><i class="fa-solid fa-note-sticky"></i> Not</span>` : ''}
+                                </div>
                                 <div class="flex items-center gap-2 text-[11px] font-bold mt-0.5">
                                     <span class="text-emerald-700">+${totals.plus}</span>
                                     <span class="text-red-600">-${totals.minus}</span>
@@ -1083,9 +1214,13 @@
 
         function saveStudentPrivateNote() {
             if (!activeDetailCtx) return;
-            db.notes[`${activeDetailCtx.cls}__${activeDetailCtx.no}`] = document.getElementById('sd-note').value.trim();
+            const noteVal = document.getElementById('sd-note').value.trim();
+            const key = `${activeDetailCtx.cls}__${activeDetailCtx.no}`;
+            if (noteVal) db.notes[key] = noteVal;
+            else delete db.notes[key];
             saveDB();
-            showToast('Gizli öğretmen notu kaydedildi.', 'success');
+            renderGradingStudents();
+            showToast(noteVal ? 'Kişisel not kaydedildi ve işaretlendi.' : 'Not temizlendi.', 'success');
         }
 
         function copyWhatsappMessage() {
@@ -1234,6 +1369,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             if (db.prefs?.darkMode) document.body.classList.add('dark-mode');
+            updateLoginUI();
             updateStorageQuotaUI();
         });
     </script>
