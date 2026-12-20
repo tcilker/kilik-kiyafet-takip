@@ -137,13 +137,13 @@
                     <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 mt-2">
                         <span id="login-submit-text">Sisteme Giriş Yap</span>
                         <i class="fa-solid fa-arrow-right-to-bracket text-gold-400"></i>
-                <div class="px-6 pb-5 space-y-2">
+                    </button>
+                </form>
+
+                <div class="px-6 pb-5">
                     <div id="login-footer-info" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center text-[11px] text-slate-600">
                         <i class="fa-solid fa-lock text-emerald-600 mr-1"></i> Şifreniz cihazınızda <strong>SHA-256</strong> ile şifrelenerek saklanır.
                     </div>
-                    <button type="button" onclick="resetOnlyAuth()" class="w-full py-2 text-[11px] font-bold text-slate-500 hover:text-navy-900 underline">
-                        Giriş yapamıyor musunuz? (Sadece şifreyi sıfırla, veriler silinmez)
-                    </button>
                 </div>
             </div>
         </div>
@@ -669,17 +669,6 @@
             updateLoginUI();
         }
 
-        function resetOnlyAuth() {
-            db.auth = { configured: false, user: '', passHash: '', salt: '' };
-            failedAttempts = 0;
-            lockUntil = 0;
-            saveDB();
-            document.getElementById('login-username').value = '';
-            document.getElementById('login-password').value = '';
-            document.getElementById('login-password-confirm').value = '';
-            updateLoginUI();
-            showToast('Giriş kilidi sıfırlandı. Şimdi yeni kullanıcı adı ve şifrenizi oluşturabilirsiniz (öğrenci verileriniz korundu).', 'info');
-        }
         async function handleUpdateCredentials(e) {
             e.preventDefault();
             const newUser = document.getElementById('set-username').value.trim();
