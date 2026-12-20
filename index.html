@@ -244,6 +244,13 @@
                         <h2 class="text-base font-bold text-navy-900 flex items-center gap-2 pb-2 border-b border-slate-100">
                             <i class="fa-solid fa-user-plus text-navy-800"></i> Manuel Öğrenci / Sınıf Ekle
                         </h2>
+                        <!-- Yeni Sınıf Oluşturma -->
+                        <form onsubmit="handleCreateEmptyClass(event)" class="flex gap-2 pb-3 border-b border-slate-100">
+                            <input type="text" id="new-class-name" required placeholder="Yeni Sınıf Oluştur (Örn: 10/A)" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase">
+                            <button type="submit" class="px-4 py-2 bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold rounded-xl text-xs shadow flex items-center gap-1.5">
+                                <i class="fa-solid fa-folder-plus"></i> Sınıf Oluştur
+                            </button>
+                        </form>
                         <form id="manual-student-form" onsubmit="handleAddManualStudent(event)" class="grid grid-cols-2 gap-2.5">
                             <input type="text" id="manual-class" required placeholder="Sınıf (Örn: 10/A)" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase">
                             <input type="text" id="manual-no" required placeholder="Okul No" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
@@ -672,6 +679,23 @@
         // ==========================================
         // SEKME 2: SINIFLAR & ÖĞRENCİLER
         // ==========================================
+        function handleCreateEmptyClass(e) {
+            e.preventDefault();
+            const cls = document.getElementById('new-class-name').value.trim().toUpperCase();
+            if (!cls) return;
+            if (db.classes[cls]) {
+                showToast(`${cls} sınıfı zaten mevcut.`, 'error');
+                return;
+            }
+            db.classes[cls] = [];
+            saveDB();
+            document.getElementById('new-class-name').value = '';
+            document.getElementById('manual-class').value = cls;
+            document.getElementById('import-default-class').value = cls;
+            renderClassesAccordion();
+            showToast(`${cls} sınıfı oluşturuldu.`, 'success');
+        }
+
         function handleAddManualStudent(e) {
             e.preventDefault();
             const cls = document.getElementById('manual-class').value.trim().toUpperCase();
@@ -792,12 +816,34 @@
                     const lines = await extractTextLinesFromPDF(file);
                     let detectedCls = defaultCls;
                     lines.forEach(line => {
+                        // e-Okul sınıf başlığını yakala: "AMP - 10. Sınıf / A Şubesi" veya "10/A"
                         const cm = line.match(/(\d{1,2})\s*\.?\s*Sınıf\s*\/\s*([A-ZÇĞİÖŞÜ])/i) || line.match(/\b(\d{1,2}\/[A-ZÇĞİÖŞÜ])\b/i);
                         if (cm) detectedCls = cm[2] ? `${cm[1]}/${cm[2].toUpperCase()}` : cm[1].toUpperCase();
 
+                        // Alt bilgi ve başlık satırlarını atla
+                        if (/^(S\.?\s*No|Kız Öğrenci|Erkek Öğrenci|Toplam Öğrenci|OOG\d|T\.C\.|SAKARYA|Hendek|Sınıf Öğretmeni|Sınıf Müdür|Sınıf Başkan|MER$)/i.test(line)) {
+                            return;
+                        }
+
+                        // 1) e-Okul tablo satırı: "S.No  ÖğrenciNo  Adı  Soyadı  Cinsiyeti"
+                        const eokulMatch = line.match(/^(\d{1,3})\s+(\d{1,6})\s+(.+?)\s+(Kız|Erkek)\b/i);
+                        if (eokulMatch) {
+                            const studentNo = eokulMatch[2];
+                            const fullName = eokulMatch[3]
+                                .replace(/\|/g, ' ')
+                                .replace(/\s+/g, ' ')
+                                .trim()
+                                .toLocaleUpperCase('tr-TR');
+                            if (fullName.length >= 3) {
+                                pendingImportRows.push({ className: detectedCls, no: studentNo, name: fullName });
+                            }
+                            return;
+                        }
+
+                        // 2) Alternatif format: "ÖğrenciNo  Adı Soyadı"
                         const sm = line.match(/^(\d{1,5})\s+([A-ZÇĞİÖŞÜa-zçğıöşü\s]{3,})$/);
                         if (sm) {
-                            const cleanName = sm[2].replace(/\b(Erkek|Kız)\b/gi, '').trim().toLocaleUpperCase('tr-TR');
+                            const cleanName = sm[2].replace(/\b(Erkek|Kız)\b/gi, '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr-TR');
                             if (cleanName.length >= 3) pendingImportRows.push({ className: detectedCls, no: sm[1], name: cleanName });
                         }
                     });
